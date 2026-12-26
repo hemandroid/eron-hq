@@ -27,7 +27,7 @@ Use fake keys, tokens and user data in your report. If a real key was exposed wh
 The SDKs are in preview (0.x versions). The server engine is at version 1.0.0.
 
 - **SDKs and CLI.** Security fixes go into the latest commit on the `main` branch only. To get a fix, update your checkout to the latest `main`.
-- **Server engine.** Security fixes ship as a new engine release (`server-v*` tag and image). To get a fix, run `incident engine fetch` with the new `engine_version`, or pull the new image and redeploy.
+- **Server engine.** Security fixes ship as a new engine release (`server-v*` tag and image). To get a fix, run `eron engine fetch` with the new `engine_version`, or pull the new image and redeploy.
 
 | Version | Supported |
 |---|---|
@@ -39,9 +39,9 @@ The SDKs are in preview (0.x versions). The server engine is at version 1.0.0.
 
 The following components are in scope:
 
-- The SDKs: the Flutter package (`packages/incident_sdk/`), the Android libraries (`android/`), the Swift package (`ios/`) and the C/C++ library (`cpp/`).
+- The SDKs: the Flutter package (`packages/eron_sdk/`), the Android libraries (`android/`), the Swift package (`ios/`) and the C/C++ library (`cpp/`).
 - The compiled server engine (the container image and the release binaries) and the server projects that the CLI generates. The engine source is private; report engine issues the same way.
-- The CLI (`packages/incident_cli/`), including its local setup page.
+- The CLI (`packages/eron_cli/`), including its local setup page.
 
 The following are out of scope:
 
@@ -51,7 +51,7 @@ The following are out of scope:
 
 ## How the server engine is delivered
 
-The server engine is not in this repository. It ships as an AOT-compiled binary, in a container image and as a download on this repository's releases. The image holds the compiled engine and its runtime tools only: no source code and no Dart SDK. `incident engine fetch` checks each download against the `SHA256SUMS` file of the release before it uses it.
+The server engine is not in this repository. It ships as an AOT-compiled binary, in a container image and as a download on this repository's releases. The image holds the compiled engine and its runtime tools only: no source code and no Dart SDK. `eron engine fetch` checks each download against the `SHA256SUMS` file of the release before it uses it.
 
 Compiling and packaging the engine stops casual copying. It does not stop a determined reverse engineer, because the binary runs on your machine. Your data and your keys stay on your infrastructure: the engine talks only to the Jira, Slack and AI endpoints that you configure.
 

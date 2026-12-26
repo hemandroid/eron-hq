@@ -1,12 +1,12 @@
 # android_flutter_hybrid
 
 Native Android host (Kotlin, Compose) with an embedded Flutter module: the
-add-to-app case. The host initialises `IncidentSDK` in its `Application`; the
-module (`flutter_module`, depends on `incident_sdk` by path) initialises the Dart
+add-to-app case. The host initialises `EronSDK` in its `Application`; the
+module (`flutter_module`, depends on `eron_sdk` by path) initialises the Dart
 SDK on the Flutter screen. Every failure must reach the backend exactly once.
 The iOS counterpart is [`ios_flutter_hybrid`](../ios_flutter_hybrid/).
 
-| Screen | Button | Expected incident |
+| Screen | Button | Expected event |
 |---|---|---|
 | Host | Kotlin crash (main) | `jvm` / `jvmCrash`, sent on next launch |
 | Host | Kotlin crash (background) | `jvm` / `jvmCrash`, sent on next launch |
@@ -19,11 +19,11 @@ The iOS counterpart is [`ios_flutter_hybrid`](../ios_flutter_hybrid/).
 
 ## Why one capture per failure
 
-When the Dart SDK starts, the Flutter plugin sees `IncidentSDK.isInitialized` and
+When the Dart SDK starts, the Flutter plugin sees `EronSDK.isInitialized` and
 skips native init, so the host's crash handler and queue stay the only ones. Dart errors are captured by the Dart SDK
 alone; the JVM layer never sees them. The host must not depend on
-`dev.incident:incident-android` next to the module: the `incident_sdk` plugin
-already compiles those sources, and a second copy would mean two `IncidentSDK`
+`dev.eron:eron-android` next to the module: the `eron_sdk` plugin
+already compiles those sources, and a second copy would mean two `EronSDK`
 singletons and two crash handlers.
 
 Freezes have one owner too: the native host. Dart runs on the Android main thread,
@@ -32,7 +32,7 @@ and files it once as `jvm` / `anr` with the native stack. The module therefore
 starts the Dart SDK with `enableUiWatchdog: false`.
 
 The Gradle config that turns `local.properties` into `BuildConfig` fields is shared
-with `android_nimbus` in `examples/incident-demo-config.gradle`.
+with `android_nimbus` in `examples/eron-demo-config.gradle`.
 
 The breadcrumb button wrapper is intentionally copied from `examples/android_nimbus`
 so each demo stays standalone.
@@ -47,7 +47,7 @@ fails: the pub plugins' own `build.gradle.kts` files (for example
 ## Run
 
 Copy `local.properties.example` to `local.properties` (git-ignored) and set
-`sdk.dir`, `incident.endpoint` and `incident.appToken`. The host passes the
+`sdk.dir`, `eron.endpoint` and `eron.appToken`. The host passes the
 endpoint and token to Dart as entrypoint arguments, so there is one configuration.
 An `http://` endpoint enables cleartext for that build; for a listener on the
 host machine use `http://10.0.2.2:<port>/ingest`. Dart allows `http://` in debug
@@ -57,7 +57,7 @@ builds only.
     (cd flutter_module && flutter build aar --no-profile)
     ./gradlew :app:assembleDebug
 
-Rebuild the AAR after any change under `flutter_module/` or `packages/incident_sdk`.
+Rebuild the AAR after any change under `flutter_module/` or `packages/eron_sdk`.
 `flutter build aar` runs Gradle with the JDK from `flutter config --jdk-dir`; it
 needs a JDK 21 ([Android build needs JDK 21](../../guide/troubleshooting.md#android-build-needs-jdk-21)). Dart uploads can take up to 30 seconds
 (the uploader's retry interval); native crashes upload on the next launch.

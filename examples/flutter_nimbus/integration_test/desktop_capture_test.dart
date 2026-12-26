@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_nimbus/main.dart';
-import 'package:incident_sdk/incident_sdk.dart';
+import 'package:eron_sdk/eron_sdk.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -21,7 +21,7 @@ void main() {
     unawaited(() async {
       await for (final request in server) {
         final batch = jsonDecode(await utf8.decoder.bind(request).join());
-        // The on-disk queue outlives runs: ignore incidents left by earlier ones.
+        // The on-disk queue outlives runs: ignore events left by earlier ones.
         received.addAll(
           (batch as List).cast<Map<String, dynamic>>().where(
                 (i) => !DateTime.parse(
@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.text('Report handled error'));
     // Taps run in the test's own zone, which would fail the test on the
     // unhandled error; a guarded zone is what app code is expected to use.
-    await IncidentSDK.runGuarded(() => tester.tap(find.text('Async error')));
+    await EronSDK.runGuarded(() => tester.tap(find.text('Async error')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Framework error'));
     await tester.pumpAndSettle();

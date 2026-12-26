@@ -1,4 +1,4 @@
-name: incident_tools
+name: eron_tools
 description: Repo tooling (product rename). Not part of the shipped packages.
 publish_to: none
 

@@ -1,6 +1,6 @@
 import Flutter
 import FlutterPluginRegistrant
-import IncidentApple
+import EronApple
 import SwiftUI
 
 /// The host owns the Swift SDK: it starts first, so the Flutter plugin finds it running
@@ -14,14 +14,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let info = Bundle.main.infoDictionary ?? [:]
         func value(_ key: String) -> String { info[key] as? String ?? "" }
-        let endpoint = value("IncidentEndpoint"), token = value("IncidentAppToken")
+        let endpoint = value("EronEndpoint"), token = value("EronAppToken")
         do {
-            try IncidentSDK.start(config: IncidentConfig(
+            try EronSDK.start(config: EronConfig(
                 endpoint: endpoint, appToken: token,
-                appVersion: value("CFBundleShortVersionString"), commitSha: value("IncidentCommitSha")))
+                appVersion: value("CFBundleShortVersionString"), commitSha: value("EronCommitSha")))
         } catch {
             // Print the error type only: the config holds the token.
-            print("incident start failed: \(type(of: error))")
+            print("ERON start failed: \(type(of: error))")
         }
         var args = [endpoint, token]
         if let trigger, trigger.hasPrefix("dart") { args.append(trigger) }
@@ -68,13 +68,13 @@ struct HostView: View {
 }
 
 private func swiftCrash() {
-    IncidentSDK.breadcrumb("Host: Swift crash")
+    EronSDK.breadcrumb("Host: Swift crash")
     let items: [Int] = []
     _ = items[1]
 }
 
 private func backgroundCrash() {
-    IncidentSDK.breadcrumb("Host: background crash")
+    EronSDK.breadcrumb("Host: background crash")
     let thread = Thread { _ = NSMutableArray().object(at: 3) }
     thread.name = "host-background"
     thread.start()

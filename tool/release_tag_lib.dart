@@ -8,28 +8,30 @@ final _semver = RegExp(r'^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$');
 /// The package folder (relative to [root], `/` separators) that a release
 /// [tag] publishes. Throws [FormatException] when the tag is not releasable.
 String releaseDirFor(Directory root, String tag) {
-  // tool/ is never rewritten by the rename tool, so product.yaml is the
-  // only reliable source of the current name.
   final yaml = File('${root.path}/product.yaml');
   if (!yaml.existsSync()) throw const FormatException('Missing product.yaml.');
-  final o = productField(yaml.readAsStringSync(), 'current');
+  // The release runner invokes this script before pub get. Accept only the
+  // flat, single-token fields used by product.yaml, without a YAML dependency.
+  const invalidIdentity =
+      FormatException('Expected name and current to both be eron.');
+  final field = RegExp(r'^([a-z_]+):[ \t]+([a-zA-Z0-9_./+-]+)$');
+  final identity = <String, String>{};
+  for (final line in yaml.readAsLinesSync()) {
+    final text = line.replaceFirst(RegExp(r'(^|\s)#.*$'), '').trimRight();
+    if (text.isEmpty) continue;
+    final match = field.firstMatch(text);
+    if (match == null || identity.containsKey(match[1])) throw invalidIdentity;
+    identity[match[1]!] = match[2]!;
+  }
+  final o = identity['current'];
   if (o == null) {
     throw const FormatException('product.yaml has no current: field.');
   }
-  if (o == 'incident') {
-    throw const FormatException(
-      'Rename the product first: edit product.yaml and run dart run tool/rename.dart.',
-    );
-  }
+  // A partial rename must never route tags into an unintended package.
+  if (o != 'eron' || identity['name'] != o) throw invalidIdentity;
   final p = RegExp.escape(o);
-  // (tag prefix, folder, version file, its version pattern)
+  // The private engine is distributed only as a compiled release.
   final rows = [
-    (
-      '${o}_backend-v',
-      'packages/${o}_backend',
-      'pubspec.yaml',
-      r'^version:\s*(\S+)'
-    ),
     ('${o}_cli-v', 'packages/${o}_cli', 'pubspec.yaml', r'^version:\s*(\S+)'),
     ('${o}_sdk-v', 'packages/${o}_sdk', 'pubspec.yaml', r'^version:\s*(\S+)'),
     (

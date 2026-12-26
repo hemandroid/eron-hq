@@ -34,7 +34,7 @@ Future<void> main(List<String> args) async {
     stderr.writeln('Rename refused: ${e.message}');
     exit(1);
   }
-  // The repository folder itself (incident-sdk -> raftix-sdk).
+  // The repository folder itself (eron-sdk -> sample-sdk).
   final base = root.absolute.uri.pathSegments.where((s) => s.isNotEmpty).last;
   final newBase = renameText(base, from, to);
   final newRoot = '${root.absolute.parent.path}/$newBase';

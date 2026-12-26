@@ -1,4 +1,4 @@
-import IncidentApple
+import EronApple
 import SwiftUI
 
 @main
@@ -7,12 +7,12 @@ struct NimbusDemoApp: App {
         let info = Bundle.main.infoDictionary ?? [:]
         func value(_ key: String) -> String { info[key] as? String ?? "" }
         do {
-            try IncidentSDK.start(config: IncidentConfig(
-                endpoint: value("IncidentEndpoint"), appToken: value("IncidentAppToken"),
-                appVersion: value("CFBundleShortVersionString"), commitSha: value("IncidentCommitSha")))
+            try EronSDK.start(config: EronConfig(
+                endpoint: value("EronEndpoint"), appToken: value("EronAppToken"),
+                appVersion: value("CFBundleShortVersionString"), commitSha: value("EronCommitSha")))
         } catch {
             // The error type only: the config holds the token.
-            print("incident start failed: \(type(of: error)) \(error is IncidentStartError ? "\(error)" : "")")
+            print("ERON start failed: \(type(of: error)) \(error is EronStartError ? "\(error)" : "")")
         }
     }
 

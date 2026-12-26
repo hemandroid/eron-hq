@@ -4,6 +4,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "incident-android-root"
-include(":incident-android")
-include(":incident-android-ndk")
+rootProject.name = "eron-android-root"
+include(":eron-android")
+include(":eron-android-ndk")

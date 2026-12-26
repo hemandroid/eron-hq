@@ -1,10 +1,10 @@
-# Product identity. To rename the product: change `name`, then run
-#   dart run tool/rename.dart          (add --dry-run to preview)
+# ERON — Error Recording, Observation and Notification
+# Keep the CLI identity and release target in sync with this file.
 # `current` is maintained by the tool. Do not edit it by hand.
-name: incident
-current: incident
+name: eron
+current: eron
 # The public repository (owner/name) the compiled server engine is released
 # from.
-public_repo: hemandroid/incident-hq
-# The server engine release that generated projects and `incident run` use.
+public_repo: hemandroid/eron-hq
+# The server engine release that generated projects and `eron run` use.
 engine_version: 1.1.0

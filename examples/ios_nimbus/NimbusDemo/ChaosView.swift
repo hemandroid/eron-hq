@@ -1,5 +1,5 @@
 import Foundation
-import IncidentApple
+import EronApple
 import SwiftUI
 
 struct ChaosView: View {
@@ -7,31 +7,31 @@ struct ChaosView: View {
         NavigationStack {
             List {
                 Button("Pay with expired session") {
-                    IncidentSDK.breadcrumb("Chaos: pay with expired session")
+                    EronSDK.breadcrumb("Chaos: pay with expired session")
                     CartView().pay()
                 }
                 Button("Sync inventory in background") {
-                    IncidentSDK.breadcrumb("Chaos: sync inventory")
+                    EronSDK.breadcrumb("Chaos: sync inventory")
                     let thread = Thread { _ = NSMutableArray().object(at: 3) }
                     thread.name = "inventory-sync"
                     thread.start()
                 }
                 Button("Load reviews (async)") {
-                    IncidentSDK.breadcrumb("Chaos: load reviews")
+                    EronSDK.breadcrumb("Chaos: load reviews")
                     Task.detached { await loadReviews() }
                 }
                 Button("Freeze checkout (hang)") {
-                    IncidentSDK.breadcrumb("Chaos: freeze checkout")
+                    EronSDK.breadcrumb("Chaos: freeze checkout")
                     Thread.sleep(forTimeInterval: 8)
                 }
                 Button("Report handled error") {
-                    IncidentSDK.breadcrumb("Chaos: report handled error")
-                    IncidentSDK.report(CouponError.serviceUnavailable(status: 500))
+                    EronSDK.breadcrumb("Chaos: report handled error")
+                    EronSDK.report(CouponError.serviceUnavailable(status: 500))
                 }
             }
             .navigationTitle("Chaos")
         }
-        .onAppear { IncidentSDK.screen("Chaos") }
+        .onAppear { EronSDK.screen("Chaos") }
     }
 }
 

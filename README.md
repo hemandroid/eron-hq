@@ -1,6 +1,8 @@
 <div align="center">
 
-# incident
+# ERON
+
+Error Recording, Observation and Notification
 
 **Every production crash becomes a ready-to-work Jira ticket, on a server you own.**
 
@@ -51,7 +53,7 @@ The setup page walks you through each service, checks every key, and lets you se
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/setup-flow-dark.webp">
-  <img src=".github/assets/setup-flow-light.webp" width="100%" alt="The setup page in use. Each service is checked as you go. A Jira check fails with a wrong API token and says how to fix it; after the token is retyped it passes. Going Back keeps passed steps. The test crash then files a ticket and sends a Slack alert.">
+  <img src=".github/assets/setup-flow-light.webp" width="100%" alt="ERON setup walks through project settings, AI, Jira, Slack and Docker deployment. A test crash produces a sample Jira ticket and Slack alert.">
 </picture>
 
 Each crash then arrives as a ticket and an alert like these. Both are illustrations with sample data from a demo shop app called Nimbus.
@@ -80,36 +82,38 @@ Each crash then arrives as a ticket and an alert like these. Both are illustrati
 ## Quick start
 
 Before you begin, check the [requirements](#requirements) and have the [inputs you provide](#what-you-provide) ready.
-The packages are in preview and not on pub.dev yet, so you install them from this GitHub repository.
+Install the preview SDK and CLI directly from this GitHub repository.
+
+> **Preview compatibility** — The steps below use a downloaded server binary. The ERON container image is pending publication, so wait to deploy the generated Docker or Render project. Server 1.1.0 supports the earlier Apple symbol maps. Keep your existing maps. Upgrade to an engine that reads `eron-symmap 1` before generating new Apple maps.
 
 1. Install the CLI:
 
    ```sh
-   dart pub global activate --source git https://github.com/hemandroid/incident-hq.git --git-path packages/incident_cli
+   dart pub global activate --source git https://github.com/hemandroid/eron-hq.git --git-path packages/eron_cli
    ```
 
    To install from a local copy instead, clone the repository and activate the CLI from it:
 
    ```sh
-   git clone https://github.com/hemandroid/incident-hq.git
-   dart pub global activate --source path incident-hq/packages/incident_cli
+   git clone https://github.com/hemandroid/eron-hq.git
+   dart pub global activate --source path eron-hq/packages/eron_cli
    ```
 
-2. Create and run your server. The server ships compiled, so `incident engine fetch` downloads it once for your machine. `--ui` opens a setup page on `127.0.0.1`. To answer the same questions in the terminal, leave it out.
+2. Create and run your server. The server ships compiled, so `eron engine fetch` downloads it once for your machine. `--ui` opens a setup page on `127.0.0.1`. To answer the same questions in the terminal, leave it out.
 
    ```sh
-   incident create my_server --ui
-   cd my_server && incident engine fetch && incident run
+   eron create my_server --ui
+   cd my_server && eron engine fetch && eron run
    ```
 
 3. Add the SDK to your Flutter app:
 
    ```yaml
    dependencies:
-     incident_sdk:
+     eron_sdk:
        git:
-         url: https://github.com/hemandroid/incident-hq.git
-         path: packages/incident_sdk
+         url: https://github.com/hemandroid/eron-hq.git
+         path: packages/eron_sdk
    ```
 
    Add these lines to your app's `pubspec.yaml`, then run `flutter pub get`.
@@ -117,13 +121,13 @@ The packages are in preview and not on pub.dev yet, so you install them from thi
 4. Start the SDK before `runApp`, with the endpoint and app token that setup shows:
 
    ```dart
-   IncidentSDK.init(endpoint: _endpoint, appToken: _appToken);
+   EronSDK.init(endpoint: _endpoint, appToken: _appToken);
    ```
 
 5. Send a test crash:
 
    ```sh
-   incident test-crash --dir my_server
+   eron test-crash --dir my_server
    ```
 
    Open your Jira project and your Slack channel to see the ticket and the alert.
@@ -157,10 +161,10 @@ For release builds and native apps, follow the full guide for your app:
 | Handled errors you report | ✅ | ✅ | ➖ | ✅ | ➖ | 🕒 |
 | Freeze detection | ✅<br><sub>UI stalls</sub> | ✅<br><sub>ANRs</sub> | ➖ | ✅<br><sub>main-thread hangs</sub> | ➖ | 🕒 |
 | Release traces decoded with symbols | ✅ | ✅ | ✅ | ✅ | ✅ | 🕒 |
-| Context with each incident | ✅<br><sub>logs, network, route, device</sub> | ✅<br><sub>breadcrumbs, screen, device</sub> | ✅<br><sub>device</sub> | ✅<br><sub>breadcrumbs, screen, device</sub> | ✅<br><sub>version, commit, platform</sub> | 🕒 |
+| Context with each event | ✅<br><sub>logs, network, route, device</sub> | ✅<br><sub>breadcrumbs, screen, device</sub> | ✅<br><sub>device</sub> | ✅<br><sub>breadcrumbs, screen, device</sub> | ✅<br><sub>version, commit, platform</sub> | 🕒 |
 | Screenshot at the moment of failure ⚙️ | ✅ | ✅<br><sub>crashes, handled errors</sub> | ➖ | ✅<br><sub>handled errors, main-thread exceptions</sub> | ➖<br><sub>no UI</sub> | 🕒 |
 | Last masked frame, at most 10 s old ⚙️ | ➖ | ✅<br><sub>ANRs</sub> | ✅ | ✅<br><sub>signal crashes, hangs</sub> | ➖ | 🕒 |
-| Screenshot masking | ✅<br><sub>`IncidentMask`</sub> | ✅<br><sub>marked views, passwords</sub> | ✅<br><sub>marked views, passwords</sub> | ✅<br><sub>marked views, secure fields</sub> | ➖ | 🕒 |
+| Screenshot masking | ✅<br><sub>`EronMask`</sub> | ✅<br><sub>marked views, passwords</sub> | ✅<br><sub>marked views, passwords</sub> | ✅<br><sub>marked views, secure fields</sub> | ➖ | 🕒 |
 | AI root cause and suggested fix | ✅ | ✅ | ✅ | ✅ | ✅ | 🕒 |
 | Jira ticket and Slack alert | ✅ | ✅ | ✅ | ✅ | ✅ | 🕒 |
 | Repeat crashes grouped into one ticket | ✅ | ✅ | ✅ | ✅ | ✅ | 🕒 |
@@ -178,7 +182,7 @@ These minimum versions come from the package manifests in this repository and th
 | You are using | Minimum |
 |---|---|
 | CLI | Dart SDK 3.5 |
-| Server | Docker (any host), or a macOS arm64 or Linux (x64, arm64) machine to run the downloaded engine with `incident run` |
+| Server | Docker (any host), or a macOS arm64 or Linux (x64, arm64) machine to run the downloaded engine with `eron run` |
 | Flutter app | Flutter 3.38.1 (Dart 3.10), the minimum the plugin's dependencies accept. Android builds need Android SDK platform 36 installed, because the plugin compiles against it. |
 | Flutter app on iOS or macOS | Flutter 3.44. The plugin ships only a Swift package, so your app needs Flutter's Swift Package Manager support. It is on by default from Flutter 3.44. If you turned it off, run `flutter config --enable-swift-package-manager`. |
 | Android app | `minSdk` 23. The library compiles against Android SDK platform 35. Native C/C++ crash capture needs `minSdk` 26 and an `arm64-v8a` device. |
@@ -196,7 +200,7 @@ These minimum versions come from the package manifests in this repository and th
 | Slack bot token and channel ID | The server posts the alert to your channel. | In `.env` on your server. |
 | AI provider, model and key (optional) | Writes the root cause and suggested fix. If you choose `none`, tickets carry a prompt you can run by hand. | In `.env` on your server. A local Ollama model needs no key. |
 | A place to run the server | Docker anywhere, or Render with the generated blueprint (the generated `Dockerfile` pulls the compiled server image). | Your infrastructure. |
-| Release symbols, once per build | A release stack trace is unreadable until the server decodes it with the files of that exact build. | Bundled into your server project with `incident bundle-symbols`. |
+| Release symbols, once per build | A release stack trace is unreadable until the server decodes it with the files of that exact build. | Bundled into your server project with `eron bundle-symbols`. |
 | App token (generated for you) | Lets your app send crashes to your server. | Passed to the app at build time, never committed. |
 
 Your keys never leave your infrastructure. The server talks only to the Jira, Slack and AI endpoints you configure. To learn what the SDK captures and where it goes, see [guide/security.md](guide/security.md).
@@ -207,17 +211,17 @@ Your keys never leave your infrastructure. The server talks only to the Jira, Sl
 - [Configuration](guide/configuration.md): every SDK setting, and where to find the server settings (the `config.yaml` of your generated project).
 - [Troubleshooting](guide/troubleshooting.md): what to check when no ticket arrives.
 - [Security](guide/security.md): what the SDK captures, where it goes and what the app token is.
-- [CLI reference](packages/incident_cli/README.md): every command and what each setup step needs.
+- [CLI reference](packages/eron_cli/README.md): every command and what each setup step needs.
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| [`packages/incident_cli/`](packages/incident_cli/README.md) | Setup CLI: creates, checks, runs and tests your server, and bundles release symbols |
-| [`packages/incident_config/`](packages/incident_config/) | Configuration schema and loader that the CLI and the server engine share |
-| [`packages/incident_sdk/`](packages/incident_sdk/README.md) | Flutter package |
-| [`android/incident-android/`](android/incident-android/) | Android library (Kotlin) |
-| [`android/incident-android-ndk/`](android/incident-android-ndk/) | Android add-on for native C/C++ crashes |
+| [`packages/eron_cli/`](packages/eron_cli/README.md) | Setup CLI: creates, checks, runs and tests your server, and bundles release symbols |
+| [`packages/eron_config/`](packages/eron_config/) | Configuration schema and loader that the CLI and the server engine share |
+| [`packages/eron_sdk/`](packages/eron_sdk/README.md) | Flutter package |
+| [`android/eron-android/`](android/eron-android/) | Android library (Kotlin) |
+| [`android/eron-android-ndk/`](android/eron-android-ndk/) | Android add-on for native C/C++ crashes |
 | [`ios/`](ios/) | Swift package for iOS and macOS |
 | [`cpp/`](cpp/) | C/C++ library (CMake) |
 | [`examples/`](examples/) | Demo apps that trigger each kind of failure |
@@ -226,11 +230,11 @@ Your keys never leave your infrastructure. The server talks only to the Jira, Sl
 
 ### Naming
 
-`incident` is a working name. To rename the product everywhere, change `name` in `product.yaml`, then run `dart run tool/rename.dart` from the repository root. Add `--dry-run` to preview the changes.
+Use **ERON** for the product, `Eron` in PascalCase, `eron` for packages and commands, and `ERON` for uppercase identifiers. See [product.yaml](product.yaml) for the distribution settings.
 
 ## The server engine
 
-The server engine is not in this repository. It ships compiled: as a container image (`linux/amd64` and `linux/arm64`) that the generated `Dockerfile` starts from, and as a binary for macOS arm64 and Linux (x64, arm64) attached to this repository's releases. A macOS x64 binary follows later. Everything else (the SDKs, the CLI, the shared configuration package and the tools) is in this repository. For what the compiled engine does and does not protect, see [SECURITY.md](SECURITY.md#how-the-server-engine-is-delivered).
+The compiled server engine is available for macOS arm64 and Linux (x64, arm64) from [GitHub Releases](https://github.com/hemandroid/eron-hq/releases). The generated `Dockerfile` targets the forthcoming ERON image for `linux/amd64` and `linux/arm64`. Everything else (the SDKs, the CLI, the shared configuration package and the tools) is in this repository. For what the compiled engine does and does not protect, see [SECURITY.md](SECURITY.md#how-the-server-engine-is-delivered).
 
 ## Contributing
 
@@ -238,4 +242,4 @@ To learn how to set up a package, run the CI checks and send a pull request, see
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The server engine ships as a compiled binary under the incident Server Engine License; see [ENGINE_LICENSE.md](ENGINE_LICENSE.md).
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The server engine ships as a compiled binary under the ERON Server Engine License; see [ENGINE_LICENSE.md](ENGINE_LICENSE.md).

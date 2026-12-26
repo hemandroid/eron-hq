@@ -44,15 +44,15 @@ jobs:
           files=$(git diff --name-only "$BASE" HEAD 2>/dev/null) || files=ALL
           has() { if [ "$files" = ALL ] || grep -qE "$1" <<<"$files"; then echo true; else echo false; fi; }
           {
-            echo "dart=$(has '^(packages/incident_config|packages/incident_cli|tool)/|^\.github/')"
-            echo "gui=$(has '^packages/incident_(cli|config)/|^\.github/')"
-            echo "sdk=$(has '^packages/incident_sdk/|^android/|^\.github/')"
-            echo "macos=$(has '^examples/flutter_nimbus/|^packages/incident_sdk/|^\.github/workflows/ci\.yml')"
+            echo "dart=$(has '^(packages/eron_config|packages/eron_cli|tool)/|^\.github/')"
+            echo "gui=$(has '^packages/eron_(cli|config)/|^\.github/')"
+            echo "sdk=$(has '^packages/eron_sdk/|^android/|^\.github/')"
+            echo "macos=$(has '^examples/flutter_nimbus/|^packages/eron_sdk/|^\.github/workflows/ci\.yml')"
             echo "android=$(has '^android/|^\.github/')"
             echo "ndk=$(has '^(android|cpp)/|^\.github/')"
             echo "apple=$(has '^ios/|^\.github/workflows/ci\.yml')"
             echo "native=$(has '^cpp/|^examples/cpp_nimbus/|^\.github/(workflows/ci\.yml|actions/crashpad/)')"
-            echo "desktop=$(has '^(cpp|examples/flutter_nimbus|packages/incident_sdk)/|^\.github/(workflows/ci\.yml|actions/crashpad/)')"
+            echo "desktop=$(has '^(cpp|examples/flutter_nimbus|packages/eron_sdk)/|^\.github/(workflows/ci\.yml|actions/crashpad/)')"
           } >> "$GITHUB_OUTPUT"
 
   dart:
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dir: [packages/incident_config, packages/incident_cli, tool]
+        dir: [packages/eron_config, packages/eron_cli, tool]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -76,8 +76,14 @@ jobs:
       - run: dart test -x slow
       # Generates a server project, then resolves and analyzes it. The
       # tests use a fake engine binary: the engine is not in this repository.
-      - if: matrix.dir == 'packages/incident_cli'
+      - if: matrix.dir == 'packages/eron_cli'
         run: dart test -t slow
+      - name: Verify the installed CLI entrypoint
+        if: matrix.dir == 'packages/eron_cli'
+        run: |
+          export PUB_CACHE="$RUNNER_TEMP/eron-cli-cache"
+          dart pub global activate --source path .
+          "$PUB_CACHE/bin/eron" --help | grep -F 'Usage: eron '
 
   gui-e2e:
     needs: changes
@@ -93,15 +99,15 @@ jobs:
         with:
           node-version: '22'
       - name: Resolve the CLI
-        working-directory: packages/incident_cli
+        working-directory: packages/eron_cli
         run: dart pub get
       - name: Install Playwright and Chromium
-        working-directory: packages/incident_cli/test_e2e
+        working-directory: packages/eron_cli/test_e2e
         run: |
           npm ci
           npx playwright install --with-deps chromium
       - name: GUI smoke test
-        working-directory: packages/incident_cli/test_e2e
+        working-directory: packages/eron_cli/test_e2e
         run: npx playwright test
 
   flutter-sdk:
@@ -110,7 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: packages/incident_sdk
+        working-directory: packages/eron_sdk
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -154,7 +160,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: ./gradlew :incident-android:testDebugUnitTest
+      - run: ./gradlew :eron-android:testDebugUnitTest
 
   android-ndk:
     needs: changes
@@ -178,7 +184,7 @@ jobs:
       - uses: ./.github/actions/crashpad
         with:
           target: android-arm64
-      - run: ./gradlew :incident-android-ndk:assembleRelease
+      - run: ./gradlew :eron-android-ndk:assembleRelease
         working-directory: android
 
   apple-library:
@@ -250,7 +256,7 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     env:
-      INCIDENT_CRASHPAD_OUT: ${{ github.workspace }}/cpp/out/linux-x64
+      ERON_CRASHPAD_OUT: ${{ github.workspace }}/cpp/out/linux-x64
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev libjsoncpp-dev libcurl4-openssl-dev

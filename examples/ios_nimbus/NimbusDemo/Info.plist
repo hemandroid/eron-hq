@@ -20,12 +20,12 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>IncidentAppToken</key>
-	<string>$(INCIDENT_APP_TOKEN)</string>
-	<key>IncidentCommitSha</key>
+	<key>EronAppToken</key>
+	<string>$(ERON_APP_TOKEN)</string>
+	<key>EronCommitSha</key>
 	<string>$(COMMIT_SHA)</string>
-	<key>IncidentEndpoint</key>
-	<string>$(INCIDENT_ENDPOINT)</string>
+	<key>EronEndpoint</key>
+	<string>$(ERON_ENDPOINT)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

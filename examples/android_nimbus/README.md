@@ -1,15 +1,15 @@
 # android_nimbus
 
-Native Android demo app for `incident-android`. Tabs: Catalogue, Cart and Chaos.
+Native Android demo app for `eron-android`. Tabs: Catalogue, Cart and Chaos.
 The Chaos tab has four buttons: an uninitialised-property crash on the main
 thread, a crash on a background thread, an 8 second main-thread freeze (ANR) and
-a handled error reported through `IncidentSDK.report`.
+a handled error reported through `EronSDK.report`.
 
 ## Run
 
 Copy `local.properties.example` to `local.properties` (git-ignored) and set
-`sdk.dir`, `incident.endpoint` and `incident.appToken`. The build fails with a
-message when either `incident.*` key is missing. An `http://` endpoint enables
+`sdk.dir`, `eron.endpoint` and `eron.appToken`. The build fails with a
+message when either `eron.*` key is missing. An `http://` endpoint enables
 cleartext traffic for that build only; use `http://10.0.2.2:<port>/ingest` to reach
 a listener on the host from the emulator.
 

@@ -25,8 +25,8 @@ dependencies:
   flutter:
     sdk: flutter
 
-  incident_sdk:
-    path: ../../../packages/incident_sdk
+  eron_sdk:
+    path: ../../../packages/eron_sdk
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -87,5 +87,5 @@ flutter:
   # identifiers, which may be completely independent or the same as these.
   module:
     androidX: true
-    androidPackage: dev.incident.demo.flutter_module
-    iosBundleIdentifier: dev.incident.demo.flutterModule
+    androidPackage: dev.eron.demo.flutter_module
+    iosBundleIdentifier: dev.eron.demo.flutterModule
