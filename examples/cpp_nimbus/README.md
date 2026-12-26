@@ -20,7 +20,7 @@ This produces `cpp_nimbus`, `crashpad_handler` and `cpp_nimbus.dSYM` in the buil
 ## Run
 
 ```sh
-export INCIDENT_ENDPOINT=http://127.0.0.1:<port>/ingest INCIDENT_APP_TOKEN=<token>
+export ERON_ENDPOINT=http://127.0.0.1:<port>/ingest ERON_APP_TOKEN=<token>
 examples/cpp_nimbus/build/cpp_nimbus checkout   # null pointer read (EXC_BAD_ACCESS)
 examples/cpp_nimbus/build/cpp_nimbus sync       # std::abort (SIGABRT)
 examples/cpp_nimbus/build/cpp_nimbus            # upload the crash from the last run

@@ -5,7 +5,7 @@
 #include <string>
 
 #include "cart.h"
-#include "incident_native.h"
+#include "eron_native.h"
 
 #if defined(__APPLE__)
 static constexpr const char* kPlatform = "macos";
@@ -31,10 +31,10 @@ static std::string DatabaseDir() {
 }
 
 int main(int argc, char** argv) {
-  const char* endpoint = std::getenv("INCIDENT_ENDPOINT");
-  const char* token = std::getenv("INCIDENT_APP_TOKEN");
+  const char* endpoint = std::getenv("ERON_ENDPOINT");
+  const char* token = std::getenv("ERON_APP_TOKEN");
   if (!endpoint || !*endpoint || !token || !*token) {
-    std::fprintf(stderr, "Set INCIDENT_ENDPOINT and INCIDENT_APP_TOKEN.\n");
+    std::fprintf(stderr, "Set ERON_ENDPOINT and ERON_APP_TOKEN.\n");
     return 2;
   }
   const std::string db = DatabaseDir();
@@ -49,9 +49,9 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "cannot create %s: %s\n", db.c_str(), ec.message().c_str());
     return 2;
   }
-  const incident_native_config config = {endpoint, token, APP_VERSION, COMMIT_SHA, kPlatform, db.c_str(), nullptr};
-  const int status = incident_native_start(&config);
-  if (status != INCIDENT_NATIVE_OK) {
+  const eron_native_config config = {endpoint, token, APP_VERSION, COMMIT_SHA, kPlatform, db.c_str(), nullptr};
+  const int status = eron_native_start(&config);
+  if (status != ERON_NATIVE_OK) {
     std::fprintf(stderr, "crash capture not started: %d\n", status);
   }
 
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "usage: cpp_nimbus [checkout|sync]\n");
     return 2;
   }
-  if (incident_native_flush(15000) == INCIDENT_NATIVE_OK) {
+  if (eron_native_flush(15000) == ERON_NATIVE_OK) {
     std::puts("Uploaded pending crash reports.");
     return 0;
   }

@@ -12,9 +12,9 @@ execute_process(COMMAND git rev-parse HEAD
 add_executable(cpp_nimbus src/main.cc src/cart.cc src/inventory.cc)
 target_compile_options(cpp_nimbus PRIVATE -Wall -Wextra)
 target_compile_definitions(cpp_nimbus PRIVATE APP_VERSION="1.0.0" COMMIT_SHA="${COMMIT_SHA}")
-target_link_libraries(cpp_nimbus PRIVATE incident_native)
+target_link_libraries(cpp_nimbus PRIVATE eron_native)
 
-incident_copy_handler(cpp_nimbus)
+eron_copy_handler(cpp_nimbus)
 if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
   # The symbol tool reads DWARF from the dSYM, not from the stripped-looking binary.
   add_custom_command(TARGET cpp_nimbus POST_BUILD COMMAND dsymutil $<TARGET_FILE:cpp_nimbus>)

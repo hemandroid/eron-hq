@@ -1,4 +1,4 @@
-import IncidentApple
+import EronApple
 import SwiftUI
 
 struct CatalogueView: View {
@@ -13,6 +13,6 @@ struct CatalogueView: View {
             }
             .navigationTitle("Catalogue")
         }
-        .onAppear { IncidentSDK.screen("Catalogue") }
+        .onAppear { EronSDK.screen("Catalogue") }
     }
 }

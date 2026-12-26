@@ -71,9 +71,9 @@ String _camelCase(String s) {
   return p[0].toLowerCase() + p.substring(1);
 }
 
-/// Every spelling of [o] in [s] becomes the same spelling of [n]: `incident`,
-/// `Incident`, `INCIDENT`, also inside longer names (`IncidentQueue`,
-/// `sampleIncident`, `incident_queue.dart`, `INCIDENT_ENDPOINT`). The English
+/// Every spelling of [o] in [s] becomes the same spelling of [n]: `eron`,
+/// `Eron`, `ERON`, also inside longer names (`EronQueue`,
+/// `sampleEron`, `eron_queue.dart`, `ERON_ENDPOINT`). The English
 /// words `incidental` and `coincident` are not the product and stay.
 String renameText(String s, String o, String n) {
   final up = RegExp.escape(o.toUpperCase());
@@ -84,13 +84,13 @@ String renameText(String s, String o, String n) {
       .replaceAll(RegExp('$pascal(?!al)'), pascalCase(n))
       .replaceAllMapped(
         RegExp('(?<![Cc]o)$lower(?!al)(?=([A-Z])?)'),
-        // `incidentJson` -> `raftixJson`; a multi-word name stays camelCase.
+        // `eronJson` -> `sampleJson`; a multi-word name stays camelCase.
         (m) => m[1] == null ? n : _camelCase(n),
       );
 }
 
-// Markdown prose keeps the plain word ("an incident was filed"). Names in
-// prose (`IncidentQueue`, `incident_sdk`, `dev.incident`, paths) and
+// Markdown prose keeps the plain word ("an event was filed"). Names in
+// prose (`EronQueue`, `eron_sdk`, `dev.eron`, paths) and
 // everything inside code spans and fenced blocks are renamed.
 String _renameMarkdown(String s, String o, String n) {
   final plain = RegExp(
@@ -110,7 +110,7 @@ String _renameMarkdown(String s, String o, String n) {
 
 String _rewrite(String text, String relPath, String o, String n) {
   if (!relPath.endsWith('.md')) return renameText(text, o, n);
-  // Commands in prose: "run incident check".
+  // Commands in prose: "run eron check".
   final t = text.replaceAll(
     RegExp(
       '(?<=^|[\\s(])${RegExp.escape(o)}'

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# crash -> relaunch -> the fake ingest received the dump and the incident.
+# crash -> relaunch -> the fake ingest received the dump and the event.
 # Usage: e2e_desktop.sh <build dir>
 set -euo pipefail
 
@@ -27,17 +27,17 @@ status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 [ "$(status -X POST -H 'Authorization: Bearer fake-token' -H 'Content-Type: application/octet-stream' "$url/minidump" -d 'nope')" = 400 ] || { echo "dump without MDMP magic accepted"; exit 1; }
 [ -z "$(ls "$out")" ] || { echo "a refused request left files behind"; exit 1; }
 
-export INCIDENT_DB_DIR="$db" INCIDENT_ENDPOINT="$url/ingest" INCIDENT_APP_TOKEN=fake-token
+export ERON_DB_DIR="$db" ERON_ENDPOINT="$url/ingest" ERON_APP_TOKEN=fake-token
 if "$build/crash_once" crash; then echo "crash run exited cleanly"; exit 1; fi
 "$build/crash_once" upload
 
 dumps=("$out"/*.dmp)
 [ "${#dumps[@]}" = 1 ] && [ "$(head -c 4 "${dumps[0]}")" = MDMP ] || { echo "expected one MDMP dump"; exit 1; }
 id="$(basename "${dumps[0]}" .dmp)"
-[ "$(wc -l < "$out/incidents.jsonl" | tr -d " ")" = 1 ] || { echo "expected one incident"; exit 1; }
+[ "$(wc -l < "$out/incidents.jsonl" | tr -d " ")" = 1 ] || { echo "expected one event"; exit 1; }
 line="$(cat "$out/incidents.jsonl")"
 for want in '"runtime": "native"' '"source": "nativeCrash"' "\"minidump\": \"$id\""; do
-  [[ "$line" == *"$want"* ]] || { echo "incident misses $want"; exit 1; }
+  [[ "$line" == *"$want"* ]] || { echo "event misses $want"; exit 1; }
 done
 # The delivered report is deleted, so a third launch uploads nothing.
 "$build/crash_once" upload

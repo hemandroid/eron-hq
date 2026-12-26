@@ -16,8 +16,8 @@ rm -f "$module/.ios/Podfile"
 
 # The build copies the plugin, which breaks its relative path to the Swift SDK.
 # Point the copy at this repository's ios/ folder so the host and the plugin share one package.
-manifest="$(find "$out/FlutterNativeIntegration" -path '*incident_sdk/Package.swift' -print -quit)"
-[ -n "$manifest" ] || { echo "incident_sdk package not found under $out" >&2; exit 1; }
+manifest="$(find "$out/FlutterNativeIntegration" -path '*eron_sdk/Package.swift' -print -quit)"
+[ -n "$manifest" ] || { echo "eron_sdk package not found under $out" >&2; exit 1; }
 perl -0pi -e 's{let appleLayer = URL\(.*?\.standardizedFileURL\.path}{let appleLayer = "'"$repo"'/ios"}s' "$manifest"
 grep -q "\"$repo/ios\"" "$manifest" || { echo "could not repoint $manifest" >&2; exit 1; }
 echo "Built $mode module into $out. Open Host.xcodeproj and build."

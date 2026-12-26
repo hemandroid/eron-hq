@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:incident_sdk/incident_sdk.dart';
+import 'package:eron_sdk/eron_sdk.dart';
 
 import 'chaos/native_chaos.dart';
 
 // COMMIT_SHA and APP_VERSION are read by the SDK itself (BuildIdentity).
-const _endpoint = String.fromEnvironment('INCIDENT_ENDPOINT');
-const _appToken = String.fromEnvironment('INCIDENT_APP_TOKEN');
+const _endpoint = String.fromEnvironment('ERON_ENDPOINT');
+const _appToken = String.fromEnvironment('ERON_APP_TOKEN');
 // Cleartext stays an explicit, debug-only opt-in so a release build with an
 // http:// endpoint fails loudly in the SDK instead of leaking the token.
 const _allowInsecure =
-    kDebugMode && bool.fromEnvironment('INCIDENT_ALLOW_INSECURE');
+    kDebugMode && bool.fromEnvironment('ERON_ALLOW_INSECURE');
 const _stall = Duration(seconds: 5);
 
 void main() => appMain(
@@ -29,7 +29,7 @@ void appMain({
   bool allowInsecure = false,
 }) {
   if (endpoint.isNotEmpty) {
-    IncidentSDK.init(
+    EronSDK.init(
       endpoint: endpoint,
       appToken: appToken,
       uiWatchdogThreshold: _stall,
@@ -54,7 +54,7 @@ class ChaosScreen extends StatelessWidget {
   const ChaosScreen({super.key});
 
   void _crumb(String message) {
-    if (IncidentSDK.isInitialized) IncidentSDK.log(message);
+    if (EronSDK.isInitialized) EronSDK.log(message);
   }
 
   Widget _chaos(String label, VoidCallback onPressed) =>
@@ -77,7 +77,7 @@ class ChaosScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              if (!IncidentSDK.isInitialized)
+              if (!EronSDK.isInitialized)
                 const Text(
                   'SDK not configured',
                   textAlign: TextAlign.center,
@@ -105,7 +105,7 @@ class ChaosScreen extends StatelessWidget {
               }),
               _chaos('Report handled error', () {
                 _crumb('chaos: handled error');
-                IncidentSDK.report(
+                EronSDK.report(
                   StateError('Coupon service returned 500'),
                   StackTrace.current,
                 );

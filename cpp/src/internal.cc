@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <fstream>
 
-namespace incident_native::internal {
+namespace eron_native::internal {
 namespace {
 
 bool IsLowerHex(char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }
@@ -102,7 +102,7 @@ std::string ParseMinidumpId(const std::string& body) {
   return id;
 }
 
-std::string IncidentJson(const PendingReport& report, const std::string& minidump_id,
+std::string EronEventJson(const PendingReport& report, const std::string& minidump_id,
                          const std::string& platform) {
   return "[{\"schema\":2,\"runtime\":\"native\",\"id\":\"" + JsonEscape(report.uuid) +
          "\",\"captured_at\":\"" + IsoUtc(report.created_at_ms) +
@@ -132,4 +132,4 @@ bool CommitLastBuild(const std::string& path) {
   return !ec;
 }
 
-}  // namespace incident_native::internal
+}  // namespace eron_native::internal

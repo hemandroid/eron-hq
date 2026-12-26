@@ -1,6 +1,6 @@
 # Configuration
 
-## Flutter: `IncidentSDK.init`
+## Flutter: `EronSDK.init`
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -8,15 +8,15 @@
 | `appToken` | required | App token the server checks on every upload. |
 | `collectors` | `const []` | Extra context collectors run on every capture. |
 | `includeDefaultCollectors` | `true` | Adds the device-info and log collectors. |
-| `screenshots` | `null` | A `ScreenshotCollector` that attaches a masked screenshot to each incident. |
-| `maxPending` | `50` | Most incidents kept on disk waiting to upload. |
+| `screenshots` | `null` | A `ScreenshotCollector` that attaches a masked screenshot to each event. |
+| `maxPending` | `50` | Most events kept on disk waiting to upload. |
 | `enableUiWatchdog` | `true` | Reports a stall when the UI thread stops responding. |
 | `uiWatchdogThreshold` | `5 seconds` | How long the UI may stall before it is reported. |
 | `allowInsecureEndpoint` | `false` | Permits a plain `http` endpoint; for local testing only. |
 
 The commit and app version come from `--dart-define=COMMIT_SHA=...` and `--dart-define=APP_VERSION=...`.
 
-## Android: `IncidentConfig`
+## Android: `EronConfig`
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -27,7 +27,7 @@ The commit and app version come from `--dart-define=COMMIT_SHA=...` and `--dart-
 | `captureAnr` | `true` | Reports an app-not-responding freeze. |
 | `anrThresholdMs` | `5000` | How long the main thread may block before it is reported. Must be positive. |
 
-## Apple: `IncidentConfig`
+## Apple: `EronConfig`
 
 | Parameter | Default | Meaning |
 |---|---|---|
@@ -38,7 +38,7 @@ The commit and app version come from `--dart-define=COMMIT_SHA=...` and `--dart-
 | `captureHangs` | `true` | Reports a main-thread hang. |
 | `hangThresholdMs` | `2000` | How long the main thread may block before it is reported. Must be positive. |
 
-The initializer throws `IncidentConfigError` for a blank value, an endpoint that is not an `http` or `https` URL with a host, or a threshold that is not positive. `IncidentSDK.start` throws `IncidentStartError` when the Keychain, the crash reporter or on-device storage is unavailable. A second `start` call is ignored.
+The initializer throws `EronConfigError` for a blank value, an endpoint that is not an `http` or `https` URL with a host, or a threshold that is not positive. `EronSDK.start` throws `EronStartError` when the Keychain, the crash reporter or on-device storage is unavailable. A second `start` call is ignored.
 
 ## Server
 

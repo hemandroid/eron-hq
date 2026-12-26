@@ -3,8 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  eron_sdk
   flutter_secure_storage_linux
-  incident_sdk
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000010 /* IncidentApple in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000011 /* IncidentApple */; };
+		A10000000000000000000010 /* EronApple in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000011 /* EronApple */; };
 		A10000000000000000000016 /* FlutterPluginRegistrant in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000015 /* FlutterPluginRegistrant */; };
 /* End PBXBuildFile section */
 
@@ -42,7 +42,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000010 /* IncidentApple in Frameworks */,
+				A10000000000000000000010 /* EronApple in Frameworks */,
 				A10000000000000000000016 /* FlutterPluginRegistrant in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -74,7 +74,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A10000000000000000000020 /* Build configuration list for PBXNativeTarget "Host" */;
 			buildPhases = (
-				A10000000000000000000013 /* Check incident config */,
+				A10000000000000000000013 /* Check ERON config */,
 				A10000000000000000000008 /* Sources */,
 				A10000000000000000000004 /* Frameworks */,
 				A10000000000000000000009 /* Resources */,
@@ -88,7 +88,7 @@
 			);
 			name = Host;
 			packageProductDependencies = (
-				A10000000000000000000011 /* IncidentApple */,
+				A10000000000000000000011 /* EronApple */,
 				A10000000000000000000015 /* FlutterPluginRegistrant */,
 			);
 			productName = Host;
@@ -140,7 +140,7 @@
 
 
 /* Begin PBXShellScriptBuildPhase section */
-		A10000000000000000000013 /* Check incident config */ = {
+		A10000000000000000000013 /* Check ERON config */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -150,14 +150,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Check incident config";
+			name = "Check ERON config";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "[ -n \"$INCIDENT_ENDPOINT\" ] && [ -n \"$INCIDENT_APP_TOKEN\" ] || { echo \"error: set INCIDENT_ENDPOINT and INCIDENT_APP_TOKEN in Config.local.xcconfig\"; exit 1; }\n";
+			shellScript = "[ -n \"$ERON_ENDPOINT\" ] && [ -n \"$ERON_APP_TOKEN\" ] || { echo \"error: set ERON_ENDPOINT and ERON_APP_TOKEN in Config.local.xcconfig\"; exit 1; }\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -212,7 +212,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Host/Info.plist;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.incident.demo.hybrid;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.eron.demo.hybrid;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -229,7 +229,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Host/Info.plist;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.incident.demo.hybrid;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.eron.demo.hybrid;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -273,10 +273,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		A10000000000000000000011 /* IncidentApple */ = {
+		A10000000000000000000011 /* EronApple */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A1000000000000000000000B /* XCLocalSwiftPackageReference "../../ios" */;
-			productName = IncidentApple;
+			productName = EronApple;
 		};
 		A10000000000000000000015 /* FlutterPluginRegistrant */ = {
 			isa = XCSwiftPackageProductDependency;

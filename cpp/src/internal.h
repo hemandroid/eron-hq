@@ -1,10 +1,10 @@
-#ifndef INCIDENT_NATIVE_INTERNAL_H_
-#define INCIDENT_NATIVE_INTERNAL_H_
+#ifndef ERON_NATIVE_INTERNAL_H_
+#define ERON_NATIVE_INTERNAL_H_
 #include <stdint.h>
 
 #include <string>
 
-namespace incident_native::internal {
+namespace eron_native::internal {
 
 struct BuildInfo {
   std::string app_version, commit_sha;
@@ -26,8 +26,8 @@ bool SafeToken(const std::string& s);
 std::string SiblingUrl(const std::string& endpoint, const std::string& name);
 // The "minidump" value of the server's reply, only when it is 32 lowercase hex.
 std::string ParseMinidumpId(const std::string& body);
-// One-element JSON array in incident format v2.
-std::string IncidentJson(const PendingReport& report, const std::string& minidump_id,
+// One-element JSON array in event format v2.
+std::string EronEventJson(const PendingReport& report, const std::string& minidump_id,
                          const std::string& platform);
 
 // An absent or malformed file reads as empty fields.
@@ -42,5 +42,5 @@ void StartUpload(std::string endpoint, std::string token, std::string platform);
 // True when the upload finished (or never started) within the timeout.
 bool WaitUpload(int timeout_ms);
 
-}  // namespace incident_native::internal
+}  // namespace eron_native::internal
 #endif

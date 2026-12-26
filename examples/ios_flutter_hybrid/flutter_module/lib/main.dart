@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:incident_sdk/incident_sdk.dart';
+import 'package:eron_sdk/eron_sdk.dart';
 
 /// The host app owns the configuration and passes it as entrypoint arguments:
 /// endpoint, app token, and optionally a failure to trigger (for verification).
@@ -11,7 +11,7 @@ void main(List<String> args) {
   if (args.length < 2) {
     throw ArgumentError('Expected [endpoint, appToken] from the host app, got ${args.length} arguments.');
   }
-  IncidentSDK.init(
+  EronSDK.init(
     endpoint: args[0],
     appToken: args[1],
     allowInsecureEndpoint: kDebugMode && args[0].startsWith('http://'),
@@ -32,7 +32,7 @@ class _FlutterScreenState extends State<_FlutterScreen> {
   late final Map<String, VoidCallback> _actions = {
     'dartFramework': () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _Broken())),
     'dartAsync': () => unawaited(Future<void>(() => throw StateError('Checkout sync failed'))),
-    'dartHandled': () => IncidentSDK.report(StateError('Coupon service returned 500'), StackTrace.current),
+    'dartHandled': () => EronSDK.report(StateError('Coupon service returned 500'), StackTrace.current),
     // Blocks the UI isolate, which runs on the host's main thread.
     'dartFreeze': () => sleep(const Duration(seconds: 8)),
   };

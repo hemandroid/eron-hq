@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:incident_sdk/incident_sdk.dart';
+import 'package:eron_sdk/eron_sdk.dart';
 
 /// The host app owns the configuration and passes it as entrypoint arguments:
 /// endpoint, app token. One source of truth, and no second set of defines.
@@ -11,7 +11,7 @@ void main(List<String> args) {
   if (args.length != 2) {
     throw ArgumentError('Expected [endpoint, appToken] from the host app, got ${args.length} arguments.');
   }
-  IncidentSDK.init(
+  EronSDK.init(
     endpoint: args[0],
     appToken: args[1],
     // Cleartext is a debug-only opt-in for a local listener; release fails loudly in the SDK.
@@ -47,7 +47,7 @@ class _FlutterScreen extends StatelessWidget {
                 child: const Text('Dart async error'),
               ),
               FilledButton(
-                onPressed: () => IncidentSDK.report(
+                onPressed: () => EronSDK.report(
                   StateError('Coupon service returned 500'),
                   StackTrace.current,
                 ),

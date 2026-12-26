@@ -1,4 +1,4 @@
-# Third-party notices for the incident server engine
+# Third-party notices for the ERON server engine
 
 The compiled server engine (release binaries and container image) includes the
 open-source components below. Each is used under its own licence, reproduced here.

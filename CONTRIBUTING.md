@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve incident. This page explains how to set up each package, run the same checks as CI, and send a pull request.
+Thanks for helping improve ERON. This page explains how to set up each package, run the same checks as CI, and send a pull request.
 
 By taking part, you agree to follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security vulnerability, don't open an issue: follow the [security policy](SECURITY.md) instead.
 
@@ -10,10 +10,10 @@ Each package has its own toolchain. Install only what the packages you change ne
 
 | Package | Prerequisites |
 |---|---|
-| [`packages/incident_config/`](packages/incident_config/), [`packages/incident_cli/`](packages/incident_cli/), [`tool/`](tool/) | Dart SDK 3.5 or later. CI uses Dart 3.12. The CLI's GUI tests need Node.js 22. |
-| [`packages/incident_sdk/`](packages/incident_sdk/) | Flutter 3.38.1 or later (3.44 for iOS and macOS). CI uses Flutter 3.44.8. |
-| [`android/incident-android/`](android/incident-android/) | JDK 21 to run Gradle 8.14, which doesn't run on newer JDKs. Android SDK platform 35 (the libraries set `compileSdk 35`). |
-| [`android/incident-android-ndk/`](android/incident-android-ndk/) | Everything that `incident-android` needs, plus NDK 28.2.13676358, CMake 3.22.1 from the Android SDK manager, and a Crashpad build for `android-arm64`. |
+| [`packages/eron_config/`](packages/eron_config/), [`packages/eron_cli/`](packages/eron_cli/), [`tool/`](tool/) | Dart SDK 3.5 or later. CI uses Dart 3.12. The CLI's GUI tests need Node.js 22. |
+| [`packages/eron_sdk/`](packages/eron_sdk/) | Flutter 3.38.1 or later (3.44 for iOS and macOS). CI uses Flutter 3.44.8. |
+| [`android/eron-android/`](android/eron-android/) | JDK 21 to run Gradle 8.14, which doesn't run on newer JDKs. Android SDK platform 35 (the libraries set `compileSdk 35`). |
+| [`android/eron-android-ndk/`](android/eron-android-ndk/) | Everything that `eron-android` needs, plus NDK 28.2.13676358, CMake 3.22.1 from the Android SDK manager, and a Crashpad build for `android-arm64`. |
 | [`ios/`](ios/) | macOS with Xcode and Swift tools 5.9 or later. |
 | [`cpp/`](cpp/) | CMake 3.22 or later, Ninja, a C++17 compiler and [`depot_tools`](https://chromium.googlesource.com/chromium/tools/depot_tools.git) on your `PATH`. On Linux, also `libcurl4-openssl-dev`. |
 
@@ -39,31 +39,31 @@ tool/bootstrap.sh
 
 ### CLI, shared configuration and tools
 
-The server engine is not in this public repository, so you build and test the SDKs, the CLI, `incident_config` and `tool/` only. The CLI tests run against a fake engine binary (`test/support/fake_engine.dart`) instead of the real engine. To try the CLI against an engine you built yourself, set `INCIDENT_ENGINE_BINARY` to its path.
+The server engine is not in this public repository, so you build and test the SDKs, the CLI, `eron_config` and `tool/` only. The CLI tests run against a fake engine binary (`test/support/fake_engine.dart`) instead of the real engine. To try the CLI against an engine you built yourself, set `ERON_ENGINE_BINARY` to its path.
 
-Run these commands in each of `packages/incident_config`, `packages/incident_cli` and `tool`:
+Run these commands in each of `packages/eron_config`, `packages/eron_cli` and `tool`:
 
 ```sh
-cd packages/incident_config
+cd packages/eron_config
 dart pub get
 dart format --output=none --set-exit-if-changed .
 dart analyze --fatal-infos
 dart test -x slow
 ```
 
-For `packages/incident_cli`, also run the slow tests:
+For `packages/eron_cli`, also run the slow tests:
 
 ```sh
-cd packages/incident_cli
+cd packages/eron_cli
 dart test -t slow
 ```
 
 ### CLI setup page
 
-The Playwright suite in [`packages/incident_cli/test_e2e/`](packages/incident_cli/test_e2e/) opens the setup page in Chromium against fake services, so it needs no real keys. Run it when you change `packages/incident_cli`:
+The Playwright suite in [`packages/eron_cli/test_e2e/`](packages/eron_cli/test_e2e/) opens the setup page in Chromium against fake services, so it needs no real keys. Run it when you change `packages/eron_cli`:
 
 ```sh
-cd packages/incident_cli
+cd packages/eron_cli
 dart pub get
 cd test_e2e
 npm ci
@@ -76,7 +76,7 @@ On Linux, `--with-deps` installs the browser's system libraries and can ask for 
 ### Flutter SDK
 
 ```sh
-cd packages/incident_sdk
+cd packages/eron_sdk
 flutter pub get
 flutter test
 ```
@@ -98,7 +98,7 @@ sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecre
 Then build the demo:
 
 ```sh
-export INCIDENT_CRASHPAD_OUT="$PWD/cpp/out/linux-x64"
+export ERON_CRASHPAD_OUT="$PWD/cpp/out/linux-x64"
 cd examples/flutter_nimbus
 flutter pub get
 flutter build linux --release
@@ -109,14 +109,14 @@ test -x build/linux/x64/release/bundle/crashpad_handler
 
 ```sh
 cd android
-./gradlew :incident-android:testDebugUnitTest
+./gradlew :eron-android:testDebugUnitTest
 ```
 
 To build the NDK module, build Crashpad for `android-arm64` first, and then run:
 
 ```sh
 cd android
-./gradlew :incident-android-ndk:assembleRelease
+./gradlew :eron-android-ndk:assembleRelease
 ```
 
 ### Apple package
@@ -153,15 +153,15 @@ CI builds the demo apps in [`examples/`](examples/) with fake values whenever an
 cd examples/flutter_nimbus
 flutter pub get
 flutter build apk --release --obfuscate --split-debug-info=build/symbols \
-  --dart-define=INCIDENT_ENDPOINT=https://example.invalid/ingest \
-  --dart-define=INCIDENT_APP_TOKEN=fake-demo-token
+  --dart-define=ERON_ENDPOINT=https://example.invalid/ingest \
+  --dart-define=ERON_APP_TOKEN=fake-demo-token
 ```
 
 To build the native Android demo, follow these steps:
 
 1. Copy `examples/android_nimbus/local.properties.example` to `examples/android_nimbus/local.properties`.
 1. Set `sdk.dir` to the folder of your Android SDK, or delete the line and let Android Studio or `ANDROID_HOME` supply it.
-1. Set `incident.endpoint` to `https://example.invalid/ingest` and `incident.appToken` to `fake-demo-token`, the same fake values that CI uses.
+1. Set `eron.endpoint` to `https://example.invalid/ingest` and `eron.appToken` to `fake-demo-token`, the same fake values that CI uses.
 1. In `examples/android_nimbus`, run `./gradlew :app:assembleRelease`.
 
 ## Keep keys out of the repository
@@ -183,7 +183,7 @@ To build the native Android demo, follow these steps:
 
 ## Formatting and analysis
 
-- **Dart.** Format with `dart format`. Analysis must pass with `dart analyze --fatal-infos`. The lint sets are `package:lints/recommended.yaml` for the Dart packages and `package:flutter_lints/flutter.yaml` for the Flutter SDK, as set in the `analysis_options.yaml` files of `packages/incident_config`, `packages/incident_cli` and `packages/incident_sdk`.
+- **Dart.** Format with `dart format`. Analysis must pass with `dart analyze --fatal-infos`. The lint sets are `package:lints/recommended.yaml` for the Dart packages and `package:flutter_lints/flutter.yaml` for the Flutter SDK, as set in the `analysis_options.yaml` files of `packages/eron_config`, `packages/eron_cli` and `packages/eron_sdk`.
 - **Kotlin, Swift and C++.** Follow the style of the surrounding code. The C/C++ library builds with `-Wall -Wextra`, so don't add new warnings.
 - **Comments.** Explain why the code does something, not what it does.
 
@@ -208,7 +208,7 @@ dart test
 
 ## The product name
 
-`incident` is a working name. Write it the way the repository does today; don't add a new name by hand. The rename tool reads the new name from [`product.yaml`](product.yaml) and renames every name that contains the product name: the repository folder, folders and files, packages and modules, classes, variables and fields, commands, environment variables such as `INCIDENT_ENDPOINT`, and app identifiers. In Markdown it keeps the plain English word ("an incident was filed") and renames only names, paths and code. After a rename, read the docs for sentences that should change too. The tool never opens local files that hold secrets (`.env`, `dart_defines.local.json`, `Config.local.xcconfig`); rename the variables in them by hand.
+Use **ERON** for the product, `Eron` in PascalCase, `eron` for packages and commands, and `ERON` for uppercase identifiers. See [product.yaml](product.yaml) for the distribution settings.
 
 To preview a rename, change `name` in `product.yaml`, and then run this command from the repository root:
 

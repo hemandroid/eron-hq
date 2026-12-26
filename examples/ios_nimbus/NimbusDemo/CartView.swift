@@ -1,4 +1,4 @@
-import IncidentApple
+import EronApple
 import SwiftUI
 
 struct CartView: View {
@@ -7,7 +7,7 @@ struct CartView: View {
 
     /// Force-unwraps the missing session on purpose: a Swift trap (SIGTRAP) on the main thread.
     func pay() {
-        IncidentSDK.breadcrumb("Pay tapped")
+        EronSDK.breadcrumb("Pay tapped")
         _ = session!.token
     }
 
@@ -19,6 +19,6 @@ struct CartView: View {
             }
             .navigationTitle("Cart")
         }
-        .onAppear { IncidentSDK.screen("Cart") }
+        .onAppear { EronSDK.screen("Cart") }
     }
 }

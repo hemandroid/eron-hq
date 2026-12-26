@@ -9,12 +9,12 @@
 #include <system_error>
 #include <vector>
 
-#include "incident_native.h"
+#include "eron_native.h"
 #include "internal.h"
 #include "util/net/http_body.h"
 #include "util/net/http_transport.h"
 
-namespace incident_native::internal {
+namespace eron_native::internal {
 namespace {
 
 constexpr uintmax_t kMaxDumpBytes = 10 * 1024 * 1024;  // The server refuses more.
@@ -51,7 +51,7 @@ bool Post(const std::string& url, const std::string& token, const char* content_
 void UploadAll(const std::string& endpoint, const std::string& token,
                const std::string& platform) {
   std::vector<Pending> pending;
-  if (incident_native_for_each_pending(Collect, &pending) <= 0) return;
+  if (eron_native_for_each_pending(Collect, &pending) <= 0) return;
   std::sort(pending.begin(), pending.end(), [](const Pending& a, const Pending& b) {
     return a.report.created_at_ms < b.report.created_at_ms;
   });
@@ -61,7 +61,7 @@ void UploadAll(const std::string& endpoint, const std::string& token,
     const uintmax_t size = std::filesystem::file_size(p.path, ec);
     if (ec) return;
     if (size > kMaxDumpBytes) {
-      incident_native_delete(p.report.uuid.c_str());
+      eron_native_delete(p.report.uuid.c_str());
       continue;
     }
     std::ifstream file(p.path, std::ios::binary);
@@ -74,10 +74,10 @@ void UploadAll(const std::string& endpoint, const std::string& token,
     if (id.empty()) return;
     // Never null: the libcurl transport (Linux) clears the reply without a null check.
     std::string ignored;
-    if (!Post(endpoint, token, "application/json", IncidentJson(p.report, id, platform), &ignored)) {
+    if (!Post(endpoint, token, "application/json", EronEventJson(p.report, id, platform), &ignored)) {
       return;
     }
-    incident_native_delete(p.report.uuid.c_str());
+    eron_native_delete(p.report.uuid.c_str());
   }
 }
 
@@ -101,4 +101,4 @@ bool WaitUpload(int timeout_ms) {
          upload.wait_for(std::chrono::milliseconds(timeout_ms)) == std::future_status::ready;
 }
 
-}  // namespace incident_native::internal
+}  // namespace eron_native::internal

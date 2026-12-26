@@ -1,5 +1,5 @@
 name: flutter_nimbus
-description: "Nimbus chaos: a minimal demo app that triggers incidents for incident_sdk."
+description: "Nimbus chaos: a minimal demo app that triggers events for eron_sdk."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -7,8 +7,8 @@ environment:
   sdk: ^3.5.0
 
 dependencies:
-  incident_sdk:
-    path: ../../packages/incident_sdk
+  eron_sdk:
+    path: ../../packages/eron_sdk
   flutter:
     sdk: flutter
 

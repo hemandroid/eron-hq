@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.incident.flutter_nimbus"
+    namespace = "dev.eron.flutter_nimbus"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,10 +15,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.incident.flutter_nimbus"
-        // 26 only with -P incidentNative=true: the opt-in NDK capture (Crashpad) needs it, and the
+        applicationId = "dev.eron.flutter_nimbus"
+        // 26 only with -P eronNative=true: the opt-in NDK capture (Crashpad) needs it, and the
         // manifest merge rejects a lower app value. Default builds keep Flutter's minimum.
-        minSdk = if (project.findProperty("incidentNative") == "true") 26 else flutter.minSdkVersion
+        minSdk = if (project.findProperty("eronNative") == "true") 26 else flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

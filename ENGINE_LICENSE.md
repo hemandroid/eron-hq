@@ -1,13 +1,13 @@
-# incident Server Engine License, version 1.0
+# ERON Server Engine License, version 1.0
 
-Copyright 2026 The incident authors. All rights reserved.
+Copyright 2026 The ERON authors. All rights reserved.
 
 ## 1. Scope
 
-This licence covers the incident server engine as released in compiled form
-by The incident authors (the "Licensors"): the release binaries (for example
+This licence covers the ERON server engine as released in compiled form
+by The ERON authors (the "Licensors"): the release binaries (for example
 `server-macos-arm64`, `server-linux-x64`, `server-linux-arm64`), the
-container image `ghcr.io/hemandroid/incident-server`, and any documentation
+container image `ghcr.io/hemandroid/eron-server`, and any documentation
 shipped with them (together, the "Engine"). The SDKs, CLI and documentation
 in the public repository are licensed separately under the Apache License
 2.0 and are not covered by this licence.

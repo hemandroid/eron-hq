@@ -13,7 +13,7 @@ From nothing to a Jira ticket for a test crash in about 15 minutes. You need a J
 The CLI is not on pub.dev. Install it from the GitHub repository:
 
 ```sh
-dart pub global activate --source git https://github.com/hemandroid/incident-hq.git --git-path packages/incident_cli
+dart pub global activate --source git https://github.com/hemandroid/eron-hq.git --git-path packages/eron_cli
 ```
 
 Make sure the pub cache `bin` folder is on your `PATH`.
@@ -21,7 +21,7 @@ Make sure the pub cache `bin` folder is on your `PATH`.
 ## 2. Create your server (5 min)
 
 ```sh
-incident create my_server --ui
+eron create my_server --ui
 ```
 
 It opens a setup page that checks each key against the real service ([the setup page](README.md#the-setup-page)).
@@ -32,25 +32,25 @@ At the Deploy step the page shows your app token (inside a Dart snippet; take on
 
 ```sh
 cd my_server
-incident engine fetch
-incident run
+eron engine fetch
+eron run
 ```
 
-`incident engine fetch` downloads the compiled server for this machine and checks it against the published checksums. `incident run` starts it with your project's settings. It listens on port `8787` on all network interfaces ([what that exposes](README.md#running-the-server-locally)). `GET /health` answers `ok`.
+`eron engine fetch` downloads the compiled server for this machine and checks it against the published checksums. `eron run` starts it with your project's settings. It listens on port `8787` on all network interfaces ([what that exposes](README.md#running-the-server-locally)). `GET /health` answers `ok`.
 
 ## 4. Add the package (2 min)
 
-The `IncidentApple` Swift package is in preview. You add it as a local package from a clone of the repository. A remote package URL is not supported yet, because `Package.swift` is in the `ios` folder and not at the repository root.
+The `EronApple` Swift package is in preview. You add it as a local package from a clone of the repository. A remote package URL is not supported yet, because `Package.swift` is in the `ios` folder and not at the repository root.
 
 1. Clone the repository:
 
    ```sh
-   git clone https://github.com/hemandroid/incident-hq.git
+   git clone https://github.com/hemandroid/eron-hq.git
    ```
 
 1. In Xcode, choose **File > Add Package Dependencies**, then **Add Local**.
-1. Select the [`ios`](../ios/) folder of the clone (`incident-hq/ios`).
-1. Add the `IncidentApple` library to your app target.
+1. Select the [`ios`](../ios/) folder of the clone (`eron-hq/ios`).
+1. Add the `EronApple` library to your app target.
 
 Xcode also fetches the package's one dependency, PLCrashReporter.
 
@@ -58,10 +58,10 @@ In a `Package.swift`, depend on the folder instead. Use the path to your clone:
 
 ```swift
 dependencies: [
-    .package(path: "../incident-hq/ios"),
+    .package(path: "../eron-hq/ios"),
 ],
 targets: [
-    .target(name: "MyApp", dependencies: [.product(name: "IncidentApple", package: "ios")]),
+    .target(name: "MyApp", dependencies: [.product(name: "EronApple", package: "ios")]),
 ]
 ```
 
@@ -71,8 +71,8 @@ Keep the endpoint and token out of source control. Create `Config.local.xcconfig
 
 ```xcconfig
 // $() stops xcconfig reading // as a comment.
-INCIDENT_ENDPOINT = http:/$()/127.0.0.1:8787/ingest
-INCIDENT_APP_TOKEN = replace-with-your-app-token
+ERON_ENDPOINT = http:/$()/127.0.0.1:8787/ingest
+ERON_APP_TOKEN = replace-with-your-app-token
 ```
 
 Commit a `Config.xcconfig` that includes it and holds a default commit:
@@ -87,17 +87,17 @@ In the project's **Info** tab, under **Configurations**, set `Config` as the con
 Tip: To catch a missing `Config.local.xcconfig` at build time instead of at launch, add a **Run Script** build phase to the app target:
 
 ```sh
-[ -n "$INCIDENT_ENDPOINT" ] && [ -n "$INCIDENT_APP_TOKEN" ] || { echo "error: set INCIDENT_ENDPOINT and INCIDENT_APP_TOKEN in Config.local.xcconfig"; exit 1; }
+[ -n "$ERON_ENDPOINT" ] && [ -n "$ERON_APP_TOKEN" ] || { echo "error: set ERON_ENDPOINT and ERON_APP_TOKEN in Config.local.xcconfig"; exit 1; }
 ```
 
 In the target's `Info.plist`, read the values and allow plain `http` to local addresses only:
 
 ```xml
-<key>IncidentEndpoint</key>
-<string>$(INCIDENT_ENDPOINT)</string>
-<key>IncidentAppToken</key>
-<string>$(INCIDENT_APP_TOKEN)</string>
-<key>IncidentCommitSha</key>
+<key>EronEndpoint</key>
+<string>$(ERON_ENDPOINT)</string>
+<key>EronAppToken</key>
+<string>$(ERON_APP_TOKEN)</string>
+<key>EronCommitSha</key>
 <string>$(COMMIT_SHA)</string>
 <key>NSAppTransportSecurity</key>
 <dict>
@@ -110,21 +110,21 @@ Add a function that starts the SDK from those keys:
 
 ```swift
 import Foundation
-import IncidentApple
+import EronApple
 
-func startIncident() {
+func startEron() {
     let info = Bundle.main.infoDictionary ?? [:]
     func value(_ key: String) -> String { info[key] as? String ?? "" }
     do {
-        try IncidentSDK.start(config: IncidentConfig(
-            endpoint: value("IncidentEndpoint"),
-            appToken: value("IncidentAppToken"),
+        try EronSDK.start(config: EronConfig(
+            endpoint: value("EronEndpoint"),
+            appToken: value("EronAppToken"),
             appVersion: value("CFBundleShortVersionString"),
-            commitSha: value("IncidentCommitSha")))
+            commitSha: value("EronCommitSha")))
     } catch {
         // The app keeps running without crash reporting.
         // Print the error type only: the config holds the token.
-        print("incident start failed: \(type(of: error))")
+        print("ERON start failed: \(type(of: error))")
     }
 }
 ```
@@ -137,7 +137,7 @@ import SwiftUI
 @main
 struct MyApp: App {
     init() {
-        startIncident()
+        startEron()
     }
 
     var body: some Scene {
@@ -157,7 +157,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        startIncident()
+        startEron()
         return true
     }
 }
@@ -170,19 +170,19 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
-        startIncident()
+        startEron()
     }
 }
 ```
 
-Sign the app, also for the simulator (**Sign to Run Locally** is enough): the SDK keeps waiting incidents encrypted with a Keychain key, and an unsigned app cannot use the Keychain. A sandboxed macOS app also needs the **Outgoing Connections (Client)** capability.
+Sign the app, also for the simulator (**Sign to Run Locally** is enough): the SDK keeps waiting events encrypted with a Keychain key, and an unsigned app cannot use the Keychain. A sandboxed macOS app also needs the **Outgoing Connections (Client)** capability.
 
 The demo app does the same wiring: [examples/ios_nimbus](../examples/ios_nimbus/).
 
 ## 6. Send a test crash (2 min)
 
 ```sh
-incident test-crash --dir my_server
+eron test-crash --dir my_server
 ```
 
 This sends a sample crash through your server's own settings. Then send a real one from a button:
@@ -201,27 +201,27 @@ A new Jira ticket holds the decoded trace, root cause and suggested fix, and Sla
 
 ## Screenshots (optional)
 
-The SDK can attach a masked screenshot of what the user saw. Screenshots are off by default. To turn them on, set `captureScreenshots` in `IncidentConfig`:
+The SDK can attach a masked screenshot of what the user saw. Screenshots are off by default. To turn them on, set `captureScreenshots` in `EronConfig`:
 
 ```swift
-IncidentConfig(
-    endpoint: value("IncidentEndpoint"),
-    appToken: value("IncidentAppToken"),
+EronConfig(
+    endpoint: value("EronEndpoint"),
+    appToken: value("EronAppToken"),
     appVersion: value("CFBundleShortVersionString"),
-    commitSha: value("IncidentCommitSha"),
+    commitSha: value("EronCommitSha"),
     captureScreenshots: true)
 ```
 
 Mark every `UIView` or `NSView` that can show personal data, so it is painted over on the device before the image is encoded, stored or sent:
 
 ```swift
-IncidentSDK.mask(cardNumberField)
+EronSDK.mask(cardNumberField)
 ```
 
 - Secure text fields are masked automatically.
 - Every other view is captured as drawn, so mask what you need to hide.
 
-A handled `IncidentSDK.report(error)` and an uncaught Objective-C exception on the main thread carry a screenshot taken at that moment. A signal crash or a main-thread hang cannot draw the screen when it happens, so it carries the last masked frame the SDK kept, taken at most 10 seconds earlier. The ticket says how old that frame is.
+A handled `EronSDK.report(error)` and an uncaught Objective-C exception on the main thread carry a screenshot taken at that moment. A signal crash or a main-thread hang cannot draw the screen when it happens, so it carries the last masked frame the SDK kept, taken at most 10 seconds earlier. The ticket says how old that frame is.
 
 In a Flutter app, leave `captureScreenshots` off. The Dart SDK's `ScreenshotCollector` covers Flutter screens.
 
@@ -242,7 +242,7 @@ A release trace shows addresses until it is decoded with the dSYM of that exact 
 1. Bundle the archive's dSYM with your source into the server:
 
     ```sh
-    incident bundle-symbols --app . \
+    eron bundle-symbols --app . \
       --dsym build/MyApp.xcarchive/dSYMs/MyApp.app.dSYM \
       --apple-source MyApp --server ../my_server
     ```
@@ -255,52 +255,52 @@ To try the flow on the simulator before you ship, build instead of archiving, an
 xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Release \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd \
   COMMIT_SHA="$(git rev-parse HEAD)" build
-incident bundle-symbols --app . \
+eron bundle-symbols --app . \
   --dsym build/dd/Build/Products/Release-iphonesimulator/MyApp.app.dSYM \
   --apple-source MyApp --server ../my_server
 ```
 
-Redeploy the server after each release. See [Releasing an app](../packages/incident_cli/README.md#releasing-an-app).
+Redeploy the server after each release. See [Releasing an app](../packages/eron_cli/README.md#releasing-an-app).
 
 ## What the SDK captures
 
 - **Crashes:** Swift runtime errors such as `fatalError` or an index out of range, uncaught Objective-C exceptions, and signals such as a bad memory access, on any thread. A crash uploads on the next launch.
-- **Main-thread hangs:** the main thread blocked for 2 seconds or more, with its stack. Change the threshold with `hangThresholdMs`, or turn it off with `captureHangs: false` ([configuration.md](configuration.md#apple-incidentconfig)).
+- **Main-thread hangs:** the main thread blocked for 2 seconds or more, with its stack. Change the threshold with `hangThresholdMs`, or turn it off with `captureHangs: false` ([configuration.md](configuration.md#apple-eronconfig)).
 - **Handled errors** you report:
 
   ```swift
   do {
       try checkout()
   } catch {
-      IncidentSDK.report(error)
+      EronSDK.report(error)
   }
   ```
 
-- **Breadcrumbs:** short notes on what the user did before the incident.
+- **Breadcrumbs:** short notes on what the user did before the event.
 
   ```swift
-  IncidentSDK.breadcrumb("Tapped Pay")
+  EronSDK.breadcrumb("Tapped Pay")
   ```
 
-- **Screens:** UIKit view controllers are recorded as they appear. SwiftUI views and AppKit windows are not, so name them yourself with `IncidentSDK.screen`:
+- **Screens:** UIKit view controllers are recorded as they appear. SwiftUI views and AppKit windows are not, so name them yourself with `EronSDK.screen`:
 
   ```swift
   CartView()
-      .onAppear { IncidentSDK.screen("Cart") }
+      .onAppear { EronSDK.screen("Cart") }
   ```
 
-Every incident also carries the device model, OS version, app version and commit. Hangs and handled errors upload right away. See [security.md](security.md) for what leaves the device.
+Every event also carries the device model, OS version, app version and commit. Hangs and handled errors upload right away. See [security.md](security.md) for what leaves the device.
 
 ## Flutter apps on iOS and macOS
 
-Follow the [Flutter page](getting-started-flutter.md). The `incident_sdk` plugin already includes `IncidentApple` and starts it, so do not add the package or call `IncidentSDK.start` in the Runner project.
+Follow the [Flutter page](getting-started-flutter.md). The `eron_sdk` plugin already includes `EronApple` and starts it, so do not add the package or call `EronSDK.start` in the Runner project.
 
 ## Flutter screens in a native app
 
 In add-to-app, the native host owns the SDK:
 
-- Start `IncidentSDK` in the host as in step 5, before the host creates a Flutter engine.
+- Start `EronSDK` in the host as in step 5, before the host creates a Flutter engine.
 - Start the Dart SDK in the Flutter module as the [Flutter page](getting-started-flutter.md#5-start-it-2-min) shows. When the host has already started the native SDK, the plugin uses it instead of starting its own, so each crash is reported once.
-- Link `IncidentApple` into the app once. A second copy would mean a second crash handler.
+- Link `EronApple` into the app once. A second copy would mean a second crash handler.
 
 [examples/android_flutter_hybrid](../examples/android_flutter_hybrid/) shows the same pattern with an Android host.
