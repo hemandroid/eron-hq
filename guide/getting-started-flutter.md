@@ -2,6 +2,8 @@
 
 From nothing to a Jira ticket for a test crash in about 15 minutes. You need a Jira project, a Slack app with a bot token, and an API key for an AI model (or none: tickets then carry a prompt to analyse by hand).
 
+To try capture without accounts, run [Flutter Nimbus](../examples/flutter_nimbus/README.md). For embedded screens use the [Android host](../examples/android_flutter_hybrid/README.md) or [iOS host](../examples/ios_flutter_hybrid/README.md).
+
 ## 1. Install the CLI (1 min)
 
 The CLI is not on pub.dev yet, so install it from the GitHub repository:
@@ -70,16 +72,16 @@ void main() {
 }
 ```
 
-Run against the local server:
+From the app directory in another terminal, set `ERON_APP_TOKEN` to the test server’s app token. For a debug Android emulator use port reversal so the app can reach the server on loopback. On an iOS simulator or desktop skip the `adb` command.
 
 ```sh
-flutter run \
-  --dart-define=ERON_ENDPOINT=http://10.0.2.2:8787/ingest \
-  --dart-define=ERON_APP_TOKEN=<your token> \
+adb reverse tcp:8787 tcp:8787
+flutter run --dart-define=ERON_ENDPOINT=http://127.0.0.1:8787/ingest \
+  --dart-define=ERON_APP_TOKEN="${ERON_APP_TOKEN:?Set the test app token}" \
   --dart-define=ERON_ALLOW_INSECURE=true
 ```
 
-`10.0.2.2` is how the Android emulator reaches your machine; the iOS simulator uses `127.0.0.1`. The SDK refuses a plain `http` endpoint unless `allowInsecureEndpoint` is `true`, in any build mode; the snippet only sets it in a debug build with `ERON_ALLOW_INSECURE=true`. Use an `https` endpoint for anything beyond a local test, and drop that define. See [configuration.md](configuration.md).
+Dart’s HTTP opt-in does not override platform policy. Check Android internet permission and cleartext restrictions or use HTTPS. Remove the forwarding rule with `adb reverse --remove tcp:8787` when done. See [configuration.md](configuration.md).
 
 ## 6. Send a test crash (2 min)
 
@@ -87,7 +89,7 @@ flutter run \
 eron test-crash --dir my_server
 ```
 
-This sends a sample crash through your server's own settings. Then send a real one: add a button that throws (`onPressed: () => throw StateError('test crash')`), tap it, and relaunch the app. The SDK uploads the crash on the next launch.
+Run the CLI test from the directory containing `my_server`. It checks the server integrations. To test app capture, add a button with `onPressed: () => throw StateError('test crash')` in a disposable build. A Flutter callback error can upload while the app stays open. Keep it running for up to 60 seconds. Relaunch after a fatal native crash.
 
 ## 7. See the ticket and the alert (1 min)
 
@@ -95,10 +97,13 @@ A new Jira ticket holds the decoded trace, root cause and suggested fix, and Sla
 
 ## 8. Release builds
 
-A release trace is unreadable until it is decoded with the symbols of that exact build. Build with the commit baked in, then bundle the symbols into the server:
+A release trace is unreadable until it is decoded with the symbols of that exact build. In the app directory, set `ERON_ENDPOINT` to the full HTTPS ingest URL and `ERON_APP_TOKEN` to its app token. Build with the commit baked in, then bundle the symbols into the server.
 
 ```sh
-flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define=COMMIT_SHA=$(git rev-parse HEAD)
+flutter build apk --release --obfuscate --split-debug-info=build/symbols \
+  --dart-define=COMMIT_SHA="$(git rev-parse HEAD)" \
+  --dart-define=ERON_ENDPOINT="${ERON_ENDPOINT:?Set the HTTPS endpoint}" \
+  --dart-define=ERON_APP_TOKEN="${ERON_APP_TOKEN:?Set the app token}"
 eron bundle-symbols --app . --symbols build/symbols --server ../my_server
 ```
 

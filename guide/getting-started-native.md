@@ -1,6 +1,6 @@
 # Getting started: C and C++ apps (macOS, Linux)
 
-About 15 minutes from nothing to a Jira ticket.
+For a local test without accounts, [build and run Nimbus](../examples/cpp_nimbus/README.md). For the server workflow below use a dedicated test project and channel.
 
 1. **Install the CLI.** Install it from the repository:
 
@@ -29,10 +29,11 @@ About 15 minutes from nothing to a Jira ticket.
 
    ```sh
    git clone https://github.com/hemandroid/eron-hq.git ~/eron-native
-   ~/eron-native/cpp/tool/build_crashpad.sh <target>   # mac-arm64 or linux-x64
+   gclient --version
+   ~/eron-native/cpp/tool/build_crashpad.sh mac-arm64
    ```
 
-   Then in your `CMakeLists.txt`:
+   On Linux replace `mac-arm64` with `linux-x64`. Then in your `CMakeLists.txt` after defining the `app` executable:
 
    ```cmake
    include(FetchContent)
@@ -58,7 +59,7 @@ About 15 minutes from nothing to a Jira ticket.
    ```
 
    `database_dir` must be app-private and writable. `commit_sha` selects the symbols on the server.
-6. **Send a test crash.** `eron test-crash --dir my_server`, then crash the app for real (write through a null pointer), and relaunch it: the report uploads at the next start.
+6. **Send a test crash.** `eron test-crash --dir my_server`, then use the [disposable demo](../examples/cpp_nimbus/README.md#crash-and-recover) to test a fatal fault and relaunch. Its default listener only verifies local delivery. Use your dedicated server endpoint and token to test ticket creation.
 7. **See the Jira ticket and Slack alert.**
 8. **For release builds,** build with debug info (`-DCMAKE_BUILD_TYPE=RelWithDebInfo`). On macOS, also run `dsymutil` on the executable, so the build folder holds its `.dSYM`. Install `dump_syms` once (with Homebrew, `brew install rust` gives you `cargo`):
 
