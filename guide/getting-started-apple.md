@@ -2,6 +2,8 @@
 
 From nothing to a Jira ticket for a test crash in about 15 minutes. You need a Jira project, a Slack app with a bot token, and an API key for an AI model (or none: tickets then carry a prompt to analyze by hand). This page is for native Swift apps built with SwiftUI, UIKit or AppKit. A Flutter app does not use this page: the Flutter plugin already bundles the Apple layer ([Flutter apps](#flutter-apps-on-ios-and-macos)).
 
+Try [native Nimbus](../examples/ios_nimbus/README.md) or the [Swift host with Flutter](../examples/ios_flutter_hybrid/README.md) locally before connecting any services. Both examples need iOS 17+, while the SDK supports iOS 15+.
+
 ## Requirements
 
 - iOS 15 or macOS 10.15.
@@ -185,7 +187,7 @@ The demo app does the same wiring: [examples/ios_nimbus](../examples/ios_nimbus/
 eron test-crash --dir my_server
 ```
 
-This sends a sample crash through your server's own settings. Then send a real one from a button:
+This tests the server integrations. To verify capture separately, use a disposable test app connected to a test project and channel. Add this button only to that build.
 
 ```swift
 Button("Test crash") {
@@ -226,6 +228,8 @@ A handled `EronSDK.report(error)` and an uncaught Objective-C exception on the m
 In a Flutter app, leave `captureScreenshots` off. The Dart SDK's `ScreenshotCollector` covers Flutter screens.
 
 ## 8. Release builds
+
+Before generating Apple maps, check [engine compatibility](../README.md#quick-start). Server 1.1.0 cannot read the current writer’s map format.
 
 A release trace shows addresses until it is decoded with the dSYM of that exact build. Xcode writes a dSYM when **Debug Information Format** is **DWARF with dSYM File**, the default for Release.
 
@@ -299,8 +303,8 @@ Follow the [Flutter page](getting-started-flutter.md). The `eron_sdk` plugin alr
 
 In add-to-app, the native host owns the SDK:
 
-- Start `EronSDK` in the host as in step 5, before the host creates a Flutter engine.
-- Start the Dart SDK in the Flutter module as the [Flutter page](getting-started-flutter.md#5-start-it-2-min) shows. When the host has already started the native SDK, the plugin uses it instead of starting its own, so each crash is reported once.
+- Start `EronSDK` in the host as in step 5, before calling `engine.run`.
+- Pass endpoint and token as entry point arguments. Start the Dart SDK with `enableUiWatchdog: false` in the [embedded module](../examples/ios_flutter_hybrid/flutter_module/README.md) when the [iOS host](../examples/ios_flutter_hybrid/README.md) monitors the shared main thread. The plugin reuses the host’s native SDK.
 - Link `EronApple` into the app once. A second copy would mean a second crash handler.
 
 [examples/android_flutter_hybrid](../examples/android_flutter_hybrid/) shows the same pattern with an Android host.

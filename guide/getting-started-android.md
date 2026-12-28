@@ -2,6 +2,8 @@
 
 From nothing to a Jira ticket for a test crash in about 15 minutes. You need a Jira project, a Slack app with a bot token, and an API key for an AI model (or none: tickets then carry a prompt to analyse by hand). A Flutter app does not use this page: the Flutter plugin already bundles the Android layer ([Flutter page](getting-started-flutter.md)).
 
+For a local run without accounts, choose [native Nimbus](../examples/android_nimbus/README.md) or the [Kotlin host with Flutter](../examples/android_flutter_hybrid/README.md). The hybrid uses AARs that already include the native SDK.
+
 ## 1. Install the CLI (1 min)
 
 The CLI is not on pub.dev. Install it from the GitHub repository:
@@ -102,7 +104,7 @@ Android 9 and later block plain `http`, so let the manifest take that flag:
     ...>
 ```
 
-Call `EronSDK.init` in `Application.onCreate`:
+Register your Application with `android:name` and check the merged manifest for `android.permission.INTERNET`. Import `dev.eron.android.EronSDK` and `dev.eron.android.EronConfig`, then call `EronSDK.init` after `super.onCreate()` in `Application.onCreate`.
 
 ```kotlin
 EronSDK.init(
@@ -124,7 +126,7 @@ The demo app does the same wiring in Groovy: [examples/eron-demo-config.gradle](
 eron test-crash --dir my_server
 ```
 
-This sends a sample crash through your server's own settings. Then send a real one: call `error("test crash")` on the main thread (for example in a button's click handler), and relaunch the app. The library uploads the crash on the next launch.
+This tests the server integrations. For a separate capture test, use a disposable app and test destinations. Trigger `error("test crash")` from a test button on the main thread and relaunch the app. The library uploads the crash on the next launch.
 
 ## 7. See the ticket and the alert (1 min)
 

@@ -1,63 +1,84 @@
-# android_flutter_hybrid
+# Android host with a Flutter screen
 
-Native Android host (Kotlin, Compose) with an embedded Flutter module: the
-add-to-app case. The host initialises `EronSDK` in its `Application`; the
-module (`flutter_module`, depends on `eron_sdk` by path) initialises the Dart
-SDK on the Flutter screen. Every failure must reach the backend exactly once.
-The iOS counterpart is [`ios_flutter_hybrid`](../ios_flutter_hybrid/).
+This [Compose host](app/src/main/kotlin/dev/eron/hybrid/MainActivity.kt) starts ERON in [HybridApp](app/src/main/kotlin/dev/eron/hybrid/HybridApp.kt). Its [Flutter module](flutter_module/README.md) captures Dart errors. The native host owns JVM crashes and the ANR watchdog on both screens. Start with this example if you are adding Flutter to an existing Android app.
 
-| Screen | Button | Expected event |
+## Build and launch
+
+Use Git, Python 3, Flutter 3.44.8 with Dart 3.12.2, JDK 21, Android SDK platform 36, platform-tools and a disposable API 24+ emulator. The [app](app/build.gradle.kts) targets SDK 35 and Java 17. The wrapper uses Gradle 9.1.0 with AGP 9.0.1 and Kotlin 2.3.20. Set `JAVA_HOME` and `ANDROID_HOME` and put `adb` on `PATH`. Check `flutter doctor -v`. If Flutter selects another JDK, `flutter config --jdk-dir="$JAVA_HOME"` changes its setting for **all** projects.
+
+```sh
+git clone https://github.com/hemandroid/eron-hq.git
+cd eron-hq/examples/android_flutter_hybrid
+adb devices
+```
+
+Boot one emulator. Start the [test listener](../../guide/README.md#local-test-listener) at the clone root in a second terminal. In the host folder, create the ignored settings and build both AAR variants before Gradle resolves the host.
+
+```sh
+test -e local.properties || printf 'sdk.dir=%s\neron.endpoint=http://10.0.2.2:47831/ingest\neron.appToken=fake-token\n' "$ANDROID_HOME" > local.properties
+(cd flutter_module && flutter pub get && flutter build aar --no-profile)
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W dev.eron.hybrid/.MainActivity
+```
+
+[The shared script](../eron-demo-config.gradle) reads both properties, records the Git commit and sets the manifest's cleartext flag. The host passes endpoint and token to Dart. Use HTTP only with the debug fixture. Rebuild with an HTTPS test endpoint and matching test token for a device or release.
+
+## Exercise both layers
+
+1. Tap **Open Flutter screen → Report handled error**. Opening the screen alone files nothing. Keep the app open for up to 60 seconds. [Check the listener](../../guide/README.md#check-a-report) for one `dart / manual`. Restart the listener between checks.
+2. Try one action per row. Use Back to leave the broken Flutter route or return to the host. Let an eight-second freeze recover. After each fatal error dismiss the system crash dialog and repeat the launch command without reinstalling.
+
+| Screen | Action | Expected runtime / source |
 |---|---|---|
-| Host | Kotlin crash (main) | `jvm` / `jvmCrash`, sent on next launch |
-| Host | Kotlin crash (background) | `jvm` / `jvmCrash`, sent on next launch |
-| Host | Freeze main (ANR) | `jvm` / `anr`, native stack |
-| Host | Open Flutter screen | none |
-| Flutter | Dart framework error | `dart` / `flutterError` |
-| Flutter | Dart async error | `dart` / `platformDispatcher` |
-| Flutter | Report handled error | `dart` / `manual` |
-| Flutter | Freeze Dart (ANR) | `jvm` / `anr`, native stack |
+| Flutter | Dart async error | `dart / platformDispatcher` |
+| Flutter | Dart framework error | `dart / flutterError` |
+| Flutter | Freeze Dart (ANR) | `jvm / anr` |
+| Host | Freeze main (ANR) | `jvm / anr` |
+| Host | Kotlin crash (main) | `jvm / jvmCrash` on relaunch |
+| Host | Kotlin crash (background) | `jvm / jvmCrash` on relaunch |
 
-## Why one capture per failure
+## Add the module to another host
 
-When the Dart SDK starts, the Flutter plugin sees `EronSDK.isInitialized` and
-skips native init, so the host's crash handler and queue stay the only ones. Dart errors are captured by the Dart SDK
-alone; the JVM layer never sees them. The host must not depend on
-`dev.eron:eron-android` next to the module: the `eron_sdk` plugin
-already compiles those sources, and a second copy would mean two `EronSDK`
-singletons and two crash handlers.
+1. In a new or existing Android app, adapt [settings.gradle.kts](settings.gradle.kts) to include `maven { url = uri("flutter_module/build/host/outputs/repo") }` and `maven { url = uri("https://storage.googleapis.com/download.flutter.io") }` alongside Google and Maven Central. Adjust the first path to the module. Add the generated artifacts in the app's `dependencies`.
 
-Freezes have one owner too: the native host. Dart runs on the Android main thread,
-so the host's ANR watchdog sees every main-thread freeze, host or Flutter screen,
-and files it once as `jvm` / `anr` with the native stack. The module therefore
-starts the Dart SDK with `enableUiWatchdog: false`.
+   ```kotlin
+   debugImplementation("dev.eron.flutter_module:flutter_debug:1.0")
+   releaseImplementation("dev.eron.flutter_module:flutter_release:1.0")
+   ```
 
-The Gradle config that turns `local.properties` into `BuildConfig` fields is shared
-with `android_nimbus` in `examples/eron-demo-config.gradle`.
+2. Use the [Android guide](../../guide/getting-started-android.md) for BuildConfig and network settings. Skip its standalone library dependency. The plugin compiles the Android SDK and supplies it transitively. Place both classes in your app namespace so they resolve its generated `BuildConfig`, or import that class explicitly. Start the SDK once, in your own Application or this one.
 
-The breadcrumb button wrapper is intentionally copied from `examples/android_nimbus`
-so each demo stays standalone.
+```kotlin
+import android.app.Application
+import dev.eron.android.EronConfig
+import dev.eron.android.EronSDK
+import io.flutter.embedding.android.FlutterActivity
 
-## Integration route: AAR
+class HybridApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        EronSDK.init(this, EronConfig(
+            endpoint = BuildConfig.ERON_ENDPOINT,
+            appToken = BuildConfig.ERON_APP_TOKEN,
+            appVersion = BuildConfig.VERSION_NAME,
+            commitSha = BuildConfig.COMMIT_SHA,
+        ))
+    }
+}
 
-The host consumes the module as AARs (`flutter build aar`), not through
-`include_flutter.groovy`. With Flutter 3.44.8 and AGP 9.0.1 the source include
-fails: the pub plugins' own `build.gradle.kts` files (for example
-`device_info_plus`) cannot resolve `flutter.compileSdkVersion` inside a host build.
+class HybridFlutterActivity : FlutterActivity() {
+    override fun getDartEntrypointArgs(): List<String> =
+        listOf(BuildConfig.ERON_ENDPOINT, BuildConfig.ERON_APP_TOKEN)
+}
+```
 
-## Run
+3. Register the Application and Flutter activity as in [AndroidManifest.xml](app/src/main/AndroidManifest.xml). Verify `android.permission.INTERNET` in the merged manifest. Launch the activity with `startActivity(Intent(this, HybridFlutterActivity::class.java))` from an Activity with `android.content.Intent` imported. Use the [module entry point](flutter_module/README.md) and repeat the handled test. The [plugin](../../packages/eron_sdk/android/src/main/kotlin/dev/eron/flutter/EronSdkPlugin.kt) checks whether the [native SDK](../../android/eron-android/src/main/kotlin/dev/eron/android/EronSDK.kt) already started.
 
-Copy `local.properties.example` to `local.properties` (git-ignored) and set
-`sdk.dir`, `eron.endpoint` and `eron.appToken`. The host passes the
-endpoint and token to Dart as entrypoint arguments, so there is one configuration.
-An `http://` endpoint enables cleartext for that build; for a listener on the
-host machine use `http://10.0.2.2:<port>/ingest`. Dart allows `http://` in debug
-builds only.
+## Troubleshooting
 
-    export JAVA_HOME=<path to a JDK 21>
-    (cd flutter_module && flutter build aar --no-profile)
-    ./gradlew :app:assembleDebug
+- **Missing or stale flutter_debug**. Rebuild the AARs after changing Dart, the plugin or the module package ID. Check the coordinates printed by Flutter. A source include can fail resolving `flutter.compileSdkVersion` with this toolchain.
+- **Duplicate classes or handlers**. Remove a second direct `dev.eron:eron-android` dependency. Keep the host watchdog enabled and the Dart watchdog disabled.
+- **No UI after a crash**. Check for **Close app** on the emulator before launching again. For JavaDoc failures verify [Flutter's JDK](../../guide/troubleshooting.md#android-build-needs-jdk-21).
 
-Rebuild the AAR after any change under `flutter_module/` or `packages/eron_sdk`.
-`flutter build aar` runs Gradle with the JDK from `flutter config --jdk-dir`; it
-needs a JDK 21 ([Android build needs JDK 21](../../guide/troubleshooting.md#android-build-needs-jdk-21)). Dart uploads can take up to 30 seconds
-(the uploader's retry interval); native crashes upload on the next launch.
+Compare the [native Android app](../android_nimbus/README.md) and [iOS host](../ios_flutter_hybrid/README.md).

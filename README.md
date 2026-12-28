@@ -11,7 +11,7 @@ Error Recording, Observation and Notification
 ![Status: preview](https://img.shields.io/badge/status-preview-444746?style=flat-square)
 ![Hosting: self-hosted](https://img.shields.io/badge/hosting-self--hosted-444746?style=flat-square)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Platforms](#platforms) · [Requirements](#requirements) · [Guide](guide/README.md)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Examples](#examples) · [Platforms](#platforms) · [Requirements](#requirements) · [Guide](guide/README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
@@ -121,10 +121,21 @@ Install the preview SDK and CLI directly from this GitHub repository.
 4. Start the SDK before `runApp`, with the endpoint and app token that setup shows:
 
    ```dart
-   EronSDK.init(endpoint: _endpoint, appToken: _appToken);
+   import 'package:eron_sdk/eron_sdk.dart';
+   import 'package:flutter/widgets.dart';
+
+   void main() {
+     EronSDK.init(
+       endpoint: const String.fromEnvironment('ERON_ENDPOINT'),
+       appToken: const String.fromEnvironment('ERON_APP_TOKEN'),
+     );
+     runApp(const SizedBox.shrink());
+   }
    ```
 
-5. Send a test crash:
+   Replace `SizedBox.shrink()` with your root widget. Pass an HTTPS endpoint and the app token at build time as described in the [Flutter guide](guide/getting-started-flutter.md).
+
+5. Send a synthetic server test from a second terminal in the directory containing `my_server`. This checks the server integrations. Use an [example](#examples) to test app capture separately.
 
    ```sh
    eron test-crash --dir my_server
@@ -132,21 +143,25 @@ Install the preview SDK and CLI directly from this GitHub repository.
 
    Open your Jira project and your Slack channel to see the ticket and the alert.
 
-For release builds and native apps, follow the full guide for your app:
+## Examples
 
-| Your app | Guide |
-|---|---|
-| Flutter | [guide/getting-started-flutter.md](guide/getting-started-flutter.md) |
-| Native Android | [guide/getting-started-android.md](guide/getting-started-android.md) |
-| C/C++ (CMake) | [guide/getting-started-native.md](guide/getting-started-native.md) |
-| iOS / macOS | [guide/getting-started-apple.md](guide/getting-started-apple.md) |
+Try ERON without accounts or production traffic. Each example uses the [local test listener](guide/README.md#local-test-listener) and shows how to add the SDK to your own app. Start with a handled error where available. The C++ demo intentionally terminates.
+
+| App | Run the example | Integrate in your app |
+|---|---|---|
+| Android · Kotlin and Compose | [Nimbus](examples/android_nimbus/README.md) | [Android guide](guide/getting-started-android.md) |
+| iOS · SwiftUI | [Nimbus](examples/ios_nimbus/README.md) | [Apple guide](guide/getting-started-apple.md) |
+| Flutter · Android, iOS, macOS and Linux | [Nimbus chaos](examples/flutter_nimbus/README.md) | [Flutter guide](guide/getting-started-flutter.md) |
+| Android with Flutter | [Kotlin host](examples/android_flutter_hybrid/README.md) | [AAR and Dart entry point](examples/android_flutter_hybrid/flutter_module/README.md) |
+| iOS with Flutter | [Swift host](examples/ios_flutter_hybrid/README.md) | [Swift packages and Dart entry point](examples/ios_flutter_hybrid/flutter_module/README.md) |
+| C++ · macOS and Linux | [Crash and relaunch](examples/cpp_nimbus/README.md) | [C and C++ guide](guide/getting-started-native.md) |
 
 ## Platforms
 
 | Platform | Languages | What is captured | Status |
 |---|---|---|---|
 | **Flutter** | Dart | Dart errors, UI stalls and native crashes | Android, iOS, macOS, Linux: supported<br>Windows: planned<br>Web: not yet supported |
-| **Flutter add-to-app** | Kotlin or Swift host with Flutter screens | Host and Flutter crashes, each reported once. The host app detects freezes on every screen. | Android: supported, with a demo app<br>iOS: supported, with a [demo app](examples/ios_flutter_hybrid/) |
+| **Flutter add-to-app** | Kotlin or Swift host with Flutter screens | Host and Flutter crashes, each reported once. The host app detects freezes on every screen. | [Android host](examples/android_flutter_hybrid/README.md) · [iOS host](examples/ios_flutter_hybrid/README.md) |
 | **Native Android** | Kotlin, Java, C/C++ (NDK) | Crashes, ANRs (app not responding), native C/C++ crashes | Supported |
 | **Apple** | Swift, Objective-C | Crashes and main-thread hangs on iOS and macOS | Supported ([guide](guide/getting-started-apple.md)) |
 | **C/C++ desktop** | C, C++ | Native crashes | macOS, Linux: supported<br>Windows: planned |
