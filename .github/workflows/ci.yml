@@ -4,9 +4,6 @@ on:
   pull_request:
   push:
     branches: [main, 'release/**']
-  # Full run, macOS included, once a night (21:17 UTC = 02:47 IST) and on demand.
-  schedule:
-    - cron: '17 21 * * *'
   workflow_dispatch:
 
 # A newer push to the same ref makes the older run pointless.
@@ -71,6 +68,9 @@ jobs:
         with:
           sdk: '3.12'
       - run: dart pub get
+      # The private checkout also contains a nested package analyzed from tool/.
+      - if: matrix.dir == 'tool' && hashFiles('tool/export/pubspec.yaml') != ''
+        run: dart pub get --directory=export
       - run: dart format --output=none --set-exit-if-changed .
       - run: dart analyze --fatal-infos
       - run: dart test -x slow
@@ -127,11 +127,10 @@ jobs:
 
   flutter-macos-demo:
     needs: changes
-    # macOS minutes cost 10x: never on ordinary PRs or pushes to main, only on the
-    # nightly run, a manual run, or release branches (R18).
+    # Reserve macOS for manual runs and release branches.
     if: >-
       needs.changes.outputs.macos == 'true' &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' ||
        startsWith(github.ref, 'refs/heads/release/') || startsWith(github.head_ref, 'release/'))
     timeout-minutes: 20
     runs-on: macos-latest
@@ -189,10 +188,10 @@ jobs:
 
   apple-library:
     needs: changes
-    # macOS minutes cost 10x: nightly, manual or release only (R18).
+    # Reserve macOS for manual runs and releases.
     if: >-
       needs.changes.outputs.apple == 'true' &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' ||
        startsWith(github.ref, 'refs/heads/release/') || startsWith(github.head_ref, 'release/'))
     timeout-minutes: 20
     runs-on: macos-latest
